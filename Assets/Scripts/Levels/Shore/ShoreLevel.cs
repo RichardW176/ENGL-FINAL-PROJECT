@@ -153,6 +153,7 @@ namespace CleanInstall
             Audio.Layer(null, 0f, 2f);
             glowTarget = 0f;
             G.Post.SetBleach(1f, 5f);
+            if (Atmosphere.Current != null) Atmosphere.Current.FadeTint(new Color(0.62f, 0.64f, 0.7f), 4f);   // and the dusk out of the mist
             if (sun != null) StartCoroutine(Tween.Run(4f, k => sun.intensity = Mathf.Lerp(sun.intensity, 0.1f, k)));
             yield return Wait(3.4f);
             yield return Clarity("There. Smooth sand. No one was ever here.");

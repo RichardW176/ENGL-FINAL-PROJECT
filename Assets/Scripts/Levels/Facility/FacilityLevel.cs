@@ -50,10 +50,15 @@ namespace CleanInstall
         public Transform exitThreshold;
         public Light[] releaseLights;
         public Light exitLight;
+        public Light sun;
+        public Atmosphere air;
+        [Tooltip("The shafts of sunlight inside each window. Each is scaled along its local X as the shutter above it comes down.")]
+        public Transform[] windowBeams;
         public TextMeshPro gateText;
 
         Vector3[] shutterHome;
         float[] lightBase;
+        Color ambientSky, ambientEquator, ambientGround, hazeBase;
         MaterialPropertyBlock block;
 
         // ------------------------------------------------------------------ setup
@@ -65,6 +70,10 @@ namespace CleanInstall
             for (int i = 0; i < shutterHome.Length; i++) shutterHome[i] = shutters[i].localPosition;
             lightBase = new float[hallLights != null ? hallLights.Length : 0];
             for (int i = 0; i < lightBase.Length; i++) lightBase[i] = hallLights[i].intensity;
+            ambientSky = RenderSettings.ambientSkyColor;
+            ambientEquator = RenderSettings.ambientEquatorColor;
+            ambientGround = RenderSettings.ambientGroundColor;
+            if (air != null) hazeBase = air.settings.hazeColor;
         }
 
         static Stage ArrivalStage(int door) => door == 0 ? Stage.HallToShore : door == 1 ? Stage.HallToMirror : Stage.Release;
@@ -157,6 +166,21 @@ namespace CleanInstall
             }
             for (int i = 0; i < shutters.Length; i++)
                 shutters[i].localPosition = shutterHome[i] + Vector3.down * (2.5f * lost);
+
+            // With the shutters down the hall loses its daylight: the shafts of sun close from the top,
+            // and the shade and the air go dim and warm.
+            if (windowBeams != null)
+                foreach (var beam in windowBeams)
+                {
+                    if (beam == null) continue;
+                    beam.localScale = new Vector3(Mathf.Max(0.001f, 1f - lost), 1f, 1f);
+                    beam.gameObject.SetActive(lost < 0.97f);
+                }
+            Color cast = Color.Lerp(Color.white, new Color(1f, 0.9f, 0.8f), lost) * Mathf.Lerp(1f, 0.62f, lost);
+            RenderSettings.ambientSkyColor = ambientSky * cast;
+            RenderSettings.ambientEquatorColor = ambientEquator * cast;
+            RenderSettings.ambientGroundColor = ambientGround * cast;
+            if (air != null) air.settings.hazeColor = hazeBase * cast;
         }
 
         // ------------------------------------------------------------------ intro
@@ -519,6 +543,7 @@ namespace CleanInstall
             G.Interactor.Locked = true;
             releaseGate.SetOpen(true);
             if (gateLight != null) gateLight.SetActive(true);
+            if (air != null) air.FadeDensity(1.35f, 6f);   // the light from the gate fills the hall
             Audio.Sfx("gate_open", 0.9f);
             yield return Wait(1.2f);
             Hud.SetObjective("Walk into the future");
@@ -558,6 +583,8 @@ namespace CleanInstall
             Audio.Ambience("amb_wind", 4f, 0.5f);
             foreach (var l in releaseLights) if (l != null) StartCoroutine(Dim(l, 0.12f, 1.6f));
             G.Post.SetVignette(0.7f, 2f);
+            G.Post.SetDark(0.8f, 1.8f);
+            if (air != null) air.FadeTint(new Color(0.5f, 0.53f, 0.6f), 1.8f);
             yield return Player.ExitFocus(0.9f);
             G.Interactor.Locked = true;
             Player.SetControl(false, false);
@@ -575,6 +602,7 @@ namespace CleanInstall
             // The facility's interface falls away as she leaves it behind.
             yield return Tween.Until(() => Near(exitEntrance, 1.6f));
             Hud.SetObjective(null);
+            G.Post.SetDark(0f, 4f);   // out of the facility's dark and into the passage's own light
             Audio.Music("mus_exit", 5f);
             Hud.Profile.Hide();
             var voices = new List<(Speaker, string)>();

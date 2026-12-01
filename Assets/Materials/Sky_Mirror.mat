@@ -25,12 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Disc: 0
     - _Exponent: 0.8
     - _Stars: 0
     - _SunGlow: 12
     - _SunStrength: 0
     m_Colors:
     - _Bottom: {r: 0.77254903, g: 0.8039216, b: 0.827451, a: 1}
+    - _DiscColor: {r: 1, g: 0.8, b: 0.6, a: 1}
     - _Horizon: {r: 0.89411765, g: 0.91764706, b: 0.92941177, a: 1}
     - _SunColor: {r: 1, g: 0.8, b: 0.6, a: 1}
     - _SunDir: {r: 0, g: 0.2, b: 1, a: 0}

@@ -12,9 +12,9 @@ namespace CleanInstall
     /// </summary>
     public class PostFx : MonoBehaviour
     {
-        Volume bleachVolume, glitchVolume, vignetteVolume, warmVolume;
+        Volume bleachVolume, glitchVolume, vignetteVolume, warmVolume, darkVolume;
         float glitchBase, glitchPulse, pulseDecay = 1f;
-        Coroutine bleachRoutine, vignetteRoutine, warmRoutine;
+        Coroutine bleachRoutine, vignetteRoutine, warmRoutine, darkRoutine;
 
         public void Build()
         {
@@ -29,6 +29,11 @@ namespace CleanInstall
             warm.saturation.Override(22f);
             warm.postExposure.Override(0.3f);
             warm.colorFilter.Override(new Color(1f, 0.93f, 0.82f));
+
+            darkVolume = NewVolume("Dark", 102);
+            var dark = darkVolume.profile.Add<ColorAdjustments>(true);
+            dark.postExposure.Override(-1.5f);
+            dark.contrast.Override(18f);
 
             glitchVolume = NewVolume("Glitch", 110);
             var ca = glitchVolume.profile.Add<ChromaticAberration>(true);
@@ -64,7 +69,8 @@ namespace CleanInstall
         public void ResetAll()
         {
             StopAllCoroutines();
-            bleachRoutine = vignetteRoutine = warmRoutine = null;
+            bleachRoutine = vignetteRoutine = warmRoutine = darkRoutine = null;
+            darkVolume.weight = 0f;
             bleachVolume.weight = 0f;
             warmVolume.weight = 0f;
             vignetteVolume.weight = 0f;
@@ -82,6 +88,12 @@ namespace CleanInstall
         public void SetWarm(float amount, float seconds)
         {
             Tween.Restart(this, ref warmRoutine, Blend(warmVolume, amount, seconds));
+        }
+
+        /// <summary>Take the light out of everything on screen, lamps and glowing panels included: the facility losing power.</summary>
+        public void SetDark(float amount, float seconds)
+        {
+            Tween.Restart(this, ref darkRoutine, Blend(darkVolume, amount, seconds));
         }
 
         public void SetVignette(float amount, float seconds)

@@ -245,6 +245,7 @@ namespace CleanInstall
                 }
             }
             G.Post.SetBleach(1f, 4.5f);
+            if (Atmosphere.Current != null) Atmosphere.Current.FadeTint(new Color(0.5f, 0.55f, 0.62f), 3.5f);   // the gold goes out of the air
             foreach (var r in relatives) r.Vanish(Random.Range(1.2f, 3.2f));
             for (int i = 0; i < warmLights.Length; i++) StartCoroutine(Brighten(warmLights[i], 0f, 3.5f));
             if (steam != null) steam.Stop();

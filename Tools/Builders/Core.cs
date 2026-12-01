@@ -17,7 +17,9 @@ namespace CleanInstall.Build
             var log = new List<string>();
             Layers(log);
             Pipeline(log);
+            Shape.Begin("Avatar");
             var avatar = Avatar(log);
+            Shape.End();
             Player(avatar, log);
             Assets(avatar, log);
             AssetDatabase.SaveAssets();
@@ -67,6 +69,19 @@ namespace CleanInstall.Build
             return m;
         }
 
+        /// <summary>Thicknesses along a limb: the given values spread evenly from one end to the other, with straight lines between.</summary>
+        static float[] Taper(int count, params float[] keys)
+        {
+            var radii = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)(count - 1) * (keys.Length - 1);
+                int k = Mathf.Min((int)t, keys.Length - 2);
+                radii[i] = Mathf.Lerp(keys[k], keys[k + 1], t - k);
+            }
+            return radii;
+        }
+
         static GameObject Avatar(List<string> log)
         {
             var skin = AvatarMat("Avatar_Skin", "7B4A2B", 0.32f, 0f, "83698F");
@@ -79,37 +94,54 @@ namespace CleanInstall.Build
             var root = new GameObject("Avatar");
             var rig = B.Group(root.transform, "Rig");
 
-            // body
-            var torso = B.Prim(PrimitiveType.Capsule, rig, "Torso", new Vector3(0f, 1.17f, 0f), new Vector3(0.36f, 0.31f, 0.24f), suit, false);
-            B.Ball(rig, "Hips", new Vector3(0f, 0.93f, 0f), new Vector3(0.34f, 0.24f, 0.24f), suit);
+            // body: torso and hips are one shape turned on a lathe and flattened front to back; limbs taper
+            var skinParts = new List<Renderer>();
+            var torso = B.Turned(rig, "Torso", Vector3.zero, Shape.Smooth(new[]
+            {
+                B.P(0f, 0.835f), B.P(0.105f, 0.85f), B.P(0.172f, 0.93f), B.P(0.15f, 1.04f), B.P(0.166f, 1.17f),
+                B.P(0.186f, 1.3f), B.P(0.19f, 1.385f), B.P(0.14f, 1.44f), B.P(0.066f, 1.47f), B.P(0f, 1.475f),
+            }, 4), suit, 28, false);
+            torso.transform.localScale = new Vector3(1f, 1f, 0.64f);
             for (int s = -1; s <= 1; s += 2)
             {
                 string side = s < 0 ? "L" : "R";
-                B.Prim(PrimitiveType.Capsule, rig, "Leg " + side, new Vector3(0.09f * s, 0.46f, 0f), new Vector3(0.14f, 0.46f, 0.15f), suit, false);
-                B.Ball(rig, "Shoulder " + side, new Vector3(0.2f * s, 1.4f, 0f), Vector3.one * 0.13f, suit);
-                B.Prim(PrimitiveType.Capsule, rig, "Upper Arm " + side, new Vector3(0.226f * s, 1.22f, 0f), new Vector3(0.1f, 0.19f, 0.1f), suit, false, true, new Vector3(0f, 0f, 6f * s));
-                B.Prim(PrimitiveType.Capsule, rig, "Forearm " + side, new Vector3(0.25f * s, 0.94f, 0.03f), new Vector3(0.085f, 0.17f, 0.085f), suit, false, true, new Vector3(-8f, 0f, 3f * s));
-                B.Prim(PrimitiveType.Cylinder, rig, "Cuff " + side, new Vector3(0.258f * s, 0.805f, 0.045f), new Vector3(0.088f, 0.006f, 0.088f), trim, false, false, new Vector3(-8f, 0f, 3f * s));
+                var leg = Shape.Smooth(new[] { new Vector3(0.085f * s, 0.9f, 0f), new Vector3(0.092f * s, 0.5f, 0.014f), new Vector3(0.088f * s, 0.085f, -0.004f) }, 6);
+                B.Limb(rig, "Leg " + side, Vector3.zero, leg, Taper(leg.Count, 0.088f, 0.074f, 0.058f, 0.056f, 0.037f), suit, 14, false);
+                B.Orb(rig, "Foot " + side, new Vector3(0.088f * s, 0.042f, 0.05f), new Vector3(0.092f, 0.084f, 0.25f), suit, false);
+                B.Ring(rig, "Ankle " + side, new Vector3(0.088f * s, 0.1f, -0.002f), 0.037f, 0.005f, trim);
+                var arm = Shape.Smooth(new[] { new Vector3(0.178f * s, 1.39f, 0f), new Vector3(0.24f * s, 1.11f, -0.014f), new Vector3(0.262f * s, 0.84f, 0.04f) }, 6);
+                B.Limb(rig, "Arm " + side, Vector3.zero, arm, Taper(arm.Count, 0.062f, 0.05f, 0.043f, 0.04f, 0.032f), suit, 12, false);
+                B.Ring(rig, "Cuff " + side, new Vector3(0.262f * s, 0.838f, 0.04f), 0.033f, 0.006f, trim, false, new Vector3(-11f, 0f, 3f * s));
+                skinParts.Add(B.Orb(rig, "Hand " + side, new Vector3(0.267f * s, 0.762f, 0.054f), new Vector3(0.066f, 0.108f, 0.046f), skin, false, new Vector3(-10f, 0f, 0f)).GetComponent<Renderer>());
+                skinParts.Add(B.Orb(rig, "Thumb " + side, new Vector3(0.238f * s, 0.775f, 0.072f), new Vector3(0.022f, 0.052f, 0.024f), skin, false, new Vector3(-20f, 0f, 14f * s)).GetComponent<Renderer>());
             }
-            var handL = B.Ball(rig, "Hand L", new Vector3(-0.262f, 0.755f, 0.05f), new Vector3(0.075f, 0.1f, 0.062f), skin);
-            var handR = B.Ball(rig, "Hand R", new Vector3(0.262f, 0.755f, 0.05f), new Vector3(0.075f, 0.1f, 0.062f), skin);
-            B.Box(rig, "Chest Seam", new Vector3(0f, 1.26f, 0.119f), new Vector3(0.008f, 0.22f, 0.006f), trim, false, false);
-            B.Prim(PrimitiveType.Cylinder, rig, "Collar", new Vector3(0f, 1.468f, 0f), new Vector3(0.118f, 0.006f, 0.118f), trim, false, false);
+            B.Box(rig, "Chest Seam", new Vector3(0f, 1.26f, 0.116f), new Vector3(0.008f, 0.22f, 0.006f), trim, false, false);
+            B.Ring(rig, "Collar", new Vector3(0f, 1.466f, 0f), 0.068f, 0.007f, trim);
+            B.Ring(rig, "Waist", new Vector3(0f, 1.04f, 0f), 0.151f, 0.005f, trim).transform.localScale = new Vector3(1f, 1f, 0.64f);
 
-            // head
+            // head: a turned shape too, narrower at the jaw than at the temples
             var pivot = B.Group(rig, "HeadPivot", new Vector3(0f, 1.49f, 0f));
-            var neck = B.Prim(PrimitiveType.Cylinder, pivot, "Neck", new Vector3(0f, 0.012f, 0f), new Vector3(0.09f, 0.045f, 0.09f), skin, false);
+            skinParts.Add(B.Turned(pivot, "Neck", new Vector3(0f, -0.035f, 0f), new[] { B.P(0.047f, 0f), B.P(0.04f, 0.06f), B.P(0.043f, 0.11f) }, skin, 16, false).GetComponent<Renderer>());
             Vector3 hc = new Vector3(0f, 0.145f, 0f);   // head centre, relative to the pivot
-            var head = B.Ball(pivot, "Head", hc, new Vector3(0.19f, 0.225f, 0.2f), skin);
-            var eyeL = B.Ball(pivot, "Eye L", hc + new Vector3(-0.043f, 0.012f, 0.091f), new Vector3(0.034f, 0.016f, 0.012f), eye);
-            var eyeR = B.Ball(pivot, "Eye R", hc + new Vector3(0.043f, 0.012f, 0.091f), new Vector3(0.034f, 0.016f, 0.012f), eye);
+            var head = B.Turned(pivot, "Head", hc, Shape.Smooth(new[]
+            {
+                B.P(0f, -0.118f), B.P(0.042f, -0.106f), B.P(0.072f, -0.07f), B.P(0.089f, -0.02f), B.P(0.096f, 0.03f),
+                B.P(0.09f, 0.072f), B.P(0.07f, 0.102f), B.P(0.036f, 0.118f), B.P(0f, 0.122f),
+            }, 4), skin, 28, false);
+            head.transform.localScale = new Vector3(0.99f, 1f, 1.06f);
+            skinParts.Add(head.GetComponent<Renderer>());
+            skinParts.Add(B.Orb(pivot, "Nose", hc + new Vector3(0f, -0.02f, 0.097f), new Vector3(0.024f, 0.038f, 0.03f), skin, false).GetComponent<Renderer>());
+            for (int s = -1; s <= 1; s += 2)
+                skinParts.Add(B.Orb(pivot, "Ear " + (s < 0 ? "L" : "R"), hc + new Vector3(0.094f * s, -0.006f, -0.008f), new Vector3(0.018f, 0.046f, 0.03f), skin, false).GetComponent<Renderer>());
+            var eyeL = B.Orb(pivot, "Eye L", hc + new Vector3(-0.043f, 0.012f, 0.089f), new Vector3(0.034f, 0.016f, 0.014f), eye, false);
+            var eyeR = B.Orb(pivot, "Eye R", hc + new Vector3(0.043f, 0.012f, 0.089f), new Vector3(0.034f, 0.016f, 0.014f), eye, false);
             B.Prim(PrimitiveType.Cylinder, pivot, "Temple Node", hc + new Vector3(0.094f, 0.028f, 0.018f), new Vector3(0.03f, 0.003f, 0.03f), trim, false, false, new Vector3(0f, 0f, 90f));
 
             // natural hair: one full shape plus a ring of smaller forms so the silhouette has texture
             var natural = B.Group(pivot, "HairNatural", hc);
             B.Ball(natural, "Crown", new Vector3(0f, 0.105f, -0.05f), new Vector3(0.335f, 0.31f, 0.33f), hairNat);
             var rng = new System.Random(417);
-            const int forms = 22;
+            const int forms = 30;
             for (int i = 0; i < forms; i++)
             {
                 float y = 1f - (i + 0.5f) / forms * 1.45f;                 // +1 (top) .. -0.45
@@ -124,14 +156,19 @@ namespace CleanInstall.Build
 
             // the facility default: a smooth pale cap
             var standard = B.Group(pivot, "HairStandard", hc);
-            B.Ball(standard, "Cap", new Vector3(0f, 0.03f, -0.012f), new Vector3(0.2f, 0.2f, 0.212f), hairStd);
+            // it follows the skull a few millimetres out, tipped back so it clears the forehead and comes down the nape
+            var cap = B.Turned(standard, "Cap", Vector3.zero, Shape.Smooth(new[]
+            {
+                B.P(0.0985f, 0.028f), B.P(0.1025f, 0.036f), B.P(0.101f, 0.06f), B.P(0.095f, 0.08f), B.P(0.076f, 0.108f), B.P(0.04f, 0.127f), B.P(0f, 0.132f),
+            }, 4), hairStd, 28, false, new Vector3(-14f, 0f, 0f));
+            cap.transform.localScale = new Vector3(0.99f, 1f, 1.06f);
 
             var av = root.AddComponent<AvatarAppearance>();
             av.hairNatural = natural;
             av.hairStandard = standard;
             av.headPivot = pivot;
             av.torso = torso.transform;
-            av.skin = new[] { head.GetComponent<Renderer>(), neck.GetComponent<Renderer>(), handL.GetComponent<Renderer>(), handR.GetComponent<Renderer>() };
+            av.skin = skinParts.ToArray();
             av.eyes = new[] { eyeL.GetComponent<Renderer>(), eyeR.GetComponent<Renderer>() };
             av.all = root.GetComponentsInChildren<Renderer>();
             foreach (var r in av.all)
@@ -177,6 +214,7 @@ namespace CleanInstall.Build
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.High;
+            data.dithering = true;   // the air is all soft gradients: without this they band
 
             var hold = B.Group(camGo.transform, "Hold Anchor", new Vector3(0.34f, -0.31f, 0.62f));
 

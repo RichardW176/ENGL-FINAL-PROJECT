@@ -20,7 +20,7 @@ if (-not (Test-Path $source)) { throw "No builder named '$Builder' in $PSScriptR
 $outDir = Join-Path $project "Temp\CIBuild"
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $joined = Join-Path $outDir "$Builder.cs"
-$text = (Get-Content (Join-Path $PSScriptRoot "Common.cs") -Raw) + "`n" + (Get-Content $source -Raw)
+$text = (Get-Content (Join-Path $PSScriptRoot "Common.cs") -Raw) + "`n" + (Get-Content (Join-Path $PSScriptRoot "Shapes.cs") -Raw) + "`n" + (Get-Content $source -Raw)
 [System.IO.File]::WriteAllText($joined, $text, (New-Object System.Text.UTF8Encoding($false)))
 
 & unity command script run --file "Temp/CIBuild/$Builder.cs" --entry "CleanInstall.Build.$Builder.$Method" `

@@ -1,4 +1,4 @@
-// Gradient skybox with an optional soft sun glow and a faint star field.
+// Gradient skybox with an optional soft sun glow, a sun disc and a faint star field.
 Shader "CleanInstall/Sky"
 {
     Properties
@@ -12,6 +12,8 @@ Shader "CleanInstall/Sky"
         _SunGlow ("Sun Glow Tightness", Range(1, 200)) = 12
         _SunStrength ("Sun Glow Strength", Range(0, 2)) = 0.4
         _Stars ("Stars", Range(0, 1)) = 0
+        _Disc ("Sun Disc Size (degrees, 0 = none)", Range(0, 12)) = 0
+        [HDR] _DiscColor ("Sun Disc Color", Color) = (1, 0.8, 0.6, 1)
     }
     SubShader
     {
@@ -35,6 +37,8 @@ Shader "CleanInstall/Sky"
                 half _SunGlow;
                 half _SunStrength;
                 half _Stars;
+                half _Disc;
+                half4 _DiscColor;
             CBUFFER_END
 
             struct Varyings
@@ -66,6 +70,12 @@ Shader "CleanInstall/Sky"
                     : lerp(_Horizon.rgb, _Bottom.rgb, pow(saturate(-d.y), 0.45));
                 float sun = pow(saturate(dot(d, normalize(_SunDir.xyz))), _SunGlow);
                 col += _SunColor.rgb * sun * _SunStrength;
+                if (_Disc > 0.001)
+                {
+                    // the sun itself: a soft-edged disc
+                    float edge = cos(radians(_Disc));
+                    col += _DiscColor.rgb * smoothstep(edge, lerp(edge, 1.0, 0.3), dot(d, normalize(_SunDir.xyz)));
+                }
                 if (_Stars > 0.001 && d.y > 0.12)
                 {
                     float3 p = d * 260.0;
