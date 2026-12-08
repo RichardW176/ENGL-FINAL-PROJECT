@@ -207,8 +207,8 @@ namespace CleanInstall.Build
                         new[] { 0.036f, 0.044f, 0.05f }, curtain, 8, false);
                     fold.transform.localScale = new Vector3(1f, 1f, 0.6f);
                 }
-            B.Pipe(w, "Curtain Rod", new Vector3(0f, 0.72f, -0.1f), new[] { new Vector3(-1.14f, 0f, 0f), new Vector3(1.14f, 0f, 0f) }, 0.014f, counter, 8, false);
-            foreach (float x in new[] { -1.14f, 1.14f }) B.Orb(w, "Rod End", new Vector3(x, 0.72f, -0.1f), Vector3.one * 0.05f, counter, false);
+            B.Pipe(w, "Curtain Rod", new Vector3(0f, 0.72f, -0.1f), new[] { new Vector3(-1.08f, 0f, 0f), new Vector3(1.08f, 0f, 0f) }, 0.014f, counter, 8, false);
+            foreach (float x in new[] { -1.08f, 1.08f }) B.Orb(w, "Rod End", new Vector3(x, 0.72f, -0.1f), Vector3.one * 0.05f, counter, false);
             // a plant on the sill, catching the light
             var potted = B.Group(w, "Sill Plant", new Vector3(0.52f, -0.575f, -0.09f));
             B.Turned(potted, "Pot", Vector3.zero, new[] { B.P(0f, 0f), B.P(0.045f, 0f), B.P(0.045f, 0f), B.P(0.06f, 0.09f), B.P(0.066f, 0.09f), B.P(0.066f, 0.105f), B.P(0f, 0.105f) }, cloth, 16, false);
@@ -281,13 +281,14 @@ namespace CleanInstall.Build
             B.RBox(f, "Upper Cabinet R", new Vector3(1.5f, 2.2f, 3.4f), new Vector3(1.5f, 0.75f, 0.4f), cabinet, false, radius: 0.012f);
             B.RBox(f, "Upper Door A", new Vector3(1.14f, 2.2f, 3.19f), new Vector3(0.68f, 0.68f, 0.016f), cabinet, false, false, radius: 0.006f);
             B.RBox(f, "Upper Door B", new Vector3(1.86f, 2.2f, 3.19f), new Vector3(0.68f, 0.68f, 0.016f), cabinet, false, false, radius: 0.006f);
-            B.RBox(f, "Upper Cabinet L", new Vector3(-3.55f, 2.2f, 3.4f), new Vector3(0.7f, 0.75f, 0.4f), cabinet, false, radius: 0.012f);
-            B.RBox(f, "Upper Door C", new Vector3(-3.55f, 2.2f, 3.19f), new Vector3(0.62f, 0.68f, 0.016f), cabinet, false, false, radius: 0.006f);
-            // sink
-            B.RBox(f, "Sink Rim", new Vector3(-2.9f, 0.952f, 3.24f), new Vector3(0.72f, 0.012f, 0.46f), metal, false, false, radius: 0.005f);
-            B.RBox(f, "Sink Basin", new Vector3(-2.9f, 0.956f, 3.24f), new Vector3(0.62f, 0.008f, 0.36f), potMat, false, false, radius: 0.004f);
-            B.Pipe(f, "Tap", new Vector3(-2.9f, 0.95f, 3.5f), Shape.Smooth(new[] { Vector3.zero, new Vector3(0f, 0.24f, 0f), new Vector3(0f, 0.32f, -0.07f), new Vector3(0f, 0.3f, -0.17f), new Vector3(0f, 0.24f, -0.2f) }, 5), 0.014f, metal, 8, false);
-            B.Orb(f, "Tap Handle", new Vector3(-2.78f, 0.99f, 3.5f), new Vector3(0.05f, 0.03f, 0.03f), metal, false);
+            // a narrow one in the corner: it has to stop short of the window's curtain rod
+            B.RBox(f, "Upper Cabinet L", new Vector3(-3.73f, 2.2f, 3.4f), new Vector3(0.5f, 0.75f, 0.4f), cabinet, false, radius: 0.012f);
+            B.RBox(f, "Upper Door C", new Vector3(-3.73f, 2.2f, 3.19f), new Vector3(0.43f, 0.68f, 0.016f), cabinet, false, false, radius: 0.006f);
+            // sink, with the tap standing on its rim in front of the window sill (not up through it)
+            B.RBox(f, "Sink Rim", new Vector3(-2.9f, 0.952f, 3.19f), new Vector3(0.72f, 0.012f, 0.46f), metal, false, false, radius: 0.005f);
+            B.RBox(f, "Sink Basin", new Vector3(-2.9f, 0.956f, 3.17f), new Vector3(0.62f, 0.008f, 0.34f), potMat, false, false, radius: 0.004f);
+            B.Pipe(f, "Tap", new Vector3(-2.9f, 0.95f, 3.385f), Shape.Smooth(new[] { Vector3.zero, new Vector3(0f, 0.24f, 0f), new Vector3(0f, 0.32f, -0.07f), new Vector3(0f, 0.3f, -0.17f), new Vector3(0f, 0.24f, -0.2f) }, 5), 0.014f, metal, 8, false);
+            B.Orb(f, "Tap Handle", new Vector3(-2.78f, 0.99f, 3.385f), new Vector3(0.05f, 0.03f, 0.03f), metal, false);
 
             var stove = B.Group(f, "Stove", new Vector3(0f, 0f, 3.26f));
             B.RBox(stove, "Body", new Vector3(0f, 0.46f, 0f), new Vector3(1.28f, 0.92f, 0.68f), metal, radius: 0.02f);
@@ -428,26 +429,43 @@ namespace CleanInstall.Build
         {
             var group = B.Group(root, "Family");
             var list = new List<Relative>();
+            // What each of them says is a passage from the course readings, retold in the game's own words, with
+            // one cooking cue added so that the ingredient can be told from the line. The cue is the only part that
+            // is not from a reading: none of them has a recipe in it. The recipe itself stands for the Text in
+            // Ishmael Reed's Mumbo Jumbo as Alondra Nelson tells it ("Future Texts", pp. 6-8): a culture that "jes
+            // grew", passed from carrier to carrier, whose one written copy has been destroyed.
+
+            // Grandma Pearl: PaPa LaBas at the end of Mumbo Jumbo. The Text is destroyed; he does not despair; they will
+            // make their own, and a younger generation will finish it (Nelson, pp. 7-8).
             list.Add(Person(group, level, 0, "Grandma Pearl", "grandma", "flour", "FFB04A", new Vector3(0.95f, 0f, 2.45f), 200f, 1.5f, 0.52f, false,
-                "Low and slow, baby. You stir my [[flour]] in that oil till it goes from white to the colour of an old penny — and you do <i>not</i> walk away from it.",
-                "<b>Flour.</b> There it is. Now watch the pot, not the clock.",
-                "…I had a word for it, baby. It was right here."));
+                "The one book this was ever written in is gone, baby. So we make our own, and you young ones finish it. Start with my [[flour]]: stir it in the oil till white turns the colour of an old penny.",
+                "<b>Flour.</b> There it is. That's page one of ours.",
+                "…It was written down somewhere once. I had the word right here."));
+            // Mama: the narrator's mother in Thaddeus Howze, "Bludgeon" (p. 43), whose saying is that asking pardon
+            // afterwards beats asking leave first; said in a kitchen because of Angela Davis, as Musser reads her
+            // (pp. 27-28): home was the one place out of the overseer's sight where freedom could be practised.
             list.Add(Person(group, level, 1, "Mama", "mama", "trinity", "FF7F6E", new Vector3(-2.2f, 0f, 2.45f), 150f, 1.62f, 0.44f, false,
-                "Always three. [[Onion, celery, bell pepper]] — chop all three or don't bother. That's the church of it.",
-                "<b>Onion, celery, bell pepper.</b> The trinity. You remembered.",
+                "In this kitchen nobody is watching my hands. And my mama always said: do it first, say sorry after if you must. So. Three, always, chopped on one board: [[onion, celery, bell pepper]]. I never asked.",
+                "<b>Onion, celery, bell pepper.</b> All three. And you didn't ask anybody either.",
                 "Three of them. There were three, and I can't—"));
+            // Aunt Vee: "jes grew" itself. A culture that lives in gesture, music and language and crosses places and
+            // generations from carrier to carrier, its words held captive by the Order (Nelson, p. 7).
             list.Add(Person(group, level, 2, "Aunt Vee", "vee", "okra", "F29AD8", new Vector3(-2.45f, 0f, -0.7f), 90f, 1.22f, 0.44f, true,
-                "This pot is <i>named</i> for mine. [[Okra]]. That word crossed the water with us, little green pods and all.",
-                "<b>Okra.</b> Say it with me. They can't take a word you still cook with.",
+                "Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth, over the water and down to me. Same as my [[okra]]. Little green pods, and a name they never managed to lock up.",
+                "<b>Okra.</b> Say it with me. Now you're a carrier too.",
                 "It had a name. It came all that way with a name."));
+            // Uncle Ray: the Reverend Justin Jasper in Derrick Bell, "The Space Traders" (p. 341). He will not go, not
+            // even to a land of milk and honey; his people were brought here by force and force is the only way he leaves.
             list.Add(Person(group, level, 3, "Uncle Ray", "ray", "file", "9FE08A", new Vector3(-3.0f, 0f, 0.35f), 80f, 1.76f, 0.46f, false,
-                "Mine goes in last, after the fire's off. [[Filé]] — ground leaves, fine as dust. My daddy's people taught us that.",
-                "<b>Filé.</b> Off the fire, then in. That's my girl.",
+                "Let them promise milk and honey someplace else. My people were carried here, and carrying is the only way anybody gets me out of this kitchen. Now. Mine goes in last, fire off: [[filé]], ground leaves, fine as dust.",
+                "<b>Filé.</b> Off the fire, then in. And I am still not going anywhere.",
                 "Goes in last. Something goes in last. Lord, what was it."));
+            // Junie: the bargain in "Bludgeon" (pp. 43-50). Earth is played for at baseball and kept by a single run,
+            // and games become what humanity trades on. Her own rule about the bay leaf is the cue.
             list.Add(Person(group, level, 4, "Junie", "junie", "bay", "FFE672", new Vector3(-0.15f, 0.4f, -0.95f), 250f, 0.98f, 0.32f, false,
-                "Just one [[bay leaf]]! And whoever finds it in their bowl has to do the dishes. That's the rule!",
-                "<b>Bay leaf!</b> I hope YOU get it.",
-                "I forgot what I was gonna say."));
+                "If aliens ever land, I'm gonna make them play us for the whole planet. Baseball! We win by one. And just one [[bay leaf]] goes in. Whoever finds it in their bowl does the dishes. That's the rule!",
+                "<b>Bay leaf!</b> I hope YOU get it. Rules are rules.",
+                "I forgot the rule. I made it up myself and I forgot it."));
             level.relatives = list.ToArray();
         }
 
@@ -580,7 +598,7 @@ namespace CleanInstall.Build
             const float x = 3.5f, y = 0.955f;
 
             // flour: a paper sack, rolled at the top, with a printed band
-            var flour = Item(group, "flour", "the flour", "Flour", "FLOUR", "white and soft, in a paper sack", new Vector3(x, y, -1.75f), new Vector3(0.3f, 0.34f, 0.24f));
+            var flour = Item(group, "flour", "the flour", "Flour", "FLOUR", "white and soft, in a paper sack", new Vector3(x, y, -1.75f), new Vector3(0.3f, 0.34f, 0.24f), 0.27f);
             var sack = B.Lit("K_Sack", B.Hex("F1E8D8"), 0.15f);
             B.Turned(flour.hoverPop, "Sack", Vector3.zero, Shape.Smooth(new[] { B.P(0f, 0f), B.P(0.085f, 0f), B.P(0.105f, 0.03f), B.P(0.11f, 0.15f), B.P(0.095f, 0.24f), B.P(0.07f, 0.28f), B.P(0f, 0.285f) }, 3), sack, 16).transform.localScale = new Vector3(1f, 1f, 0.72f);
             B.Limb(flour.hoverPop, "Roll", new Vector3(0f, 0.292f, 0f), new[] { new Vector3(-0.075f, 0f, 0f), new Vector3(0.075f, 0f, 0f) }, new[] { 0.022f, 0.022f }, sack, 8);
@@ -633,7 +651,7 @@ namespace CleanInstall.Build
             level.ingredients = list.ToArray();
         }
 
-        static Ingredient Item(Transform parent, string id, string label, string spoken, string title, string detail, Vector3 pos, Vector3 hitSize)
+        static Ingredient Item(Transform parent, string id, string label, string spoken, string title, string detail, Vector3 pos, Vector3 hitSize, float labelLift = 0.2f)
         {
             var root = B.Group(parent, "Ingredient " + id, pos);
             var visual = B.Group(root, "Visual");
@@ -648,9 +666,12 @@ namespace CleanInstall.Build
             it.range = 2.4f;
             it.heldEuler = new Vector3(8f, -25f, 0f);
             it.heldScale = 0.6f;
-            var text = B.Text(root, "Label", "<b>" + title + "</b>\n<size=68%><i>" + detail + "</i></size>", new Vector3(-0.1f, hitSize.y + 0.2f, 0f), Vector3.zero, 0.62f, B.Hex("FFF1DC"), FontKind.Sans, 1.8f, 0.3f);
+            // The labels stand in one flat row facing the room, like tags along a shelf. Each turning to face her on its
+            // own, they ran into each other whenever she came at the counter from one end.
+            var text = B.Text(root, "Label", "<b>" + title + "</b>\n<size=68%><i>" + detail + "</i></size>", new Vector3(-0.1f, hitSize.y + labelLift, 0f), new Vector3(0f, 90f, 0f), 0.62f, B.Hex("FFF1DC"), FontKind.Sans, 1.8f, 0.3f);
             text.characterSpacing = 3f;
             var wl = text.gameObject.AddComponent<WorldLabel>();
+            wl.faceCamera = false;
             wl.text = text;
             wl.near = 2.0f;
             wl.far = 3.4f;

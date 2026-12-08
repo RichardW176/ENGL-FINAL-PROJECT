@@ -29,7 +29,7 @@ namespace CleanInstall
         [Header("Lines")]
         [TextArea] public string clue = "";
         [TextArea] public string thanks = "";
-        [TextArea] public string lostWord = "…I had a word for it, baby. It was right here.";
+        [TextArea] public string lostWord = "…It was written down somewhere once. I had the word right here.";
 
         [Header("Parts")]
         public Renderer[] body;
@@ -132,7 +132,9 @@ namespace CleanInstall
         public void Correct(string wrongItemSpoken)
         {
             State = RelativeState.Corrected;
-            correctedLine = wrongItemSpoken + ". Yes. That is what I always said.";
+            // A replaced memory that cannot be argued with: the trained observers in Howze's "Bludgeon" (p. 42) who
+            // come away remembering a picnic and will not be told otherwise.
+            correctedLine = wrongItemSpoken + ". Yes. That is what I always said. Nobody could tell me otherwise.";
             aliveT = 0f;
             solidT = 1f;
             fadeT = 0.9f;

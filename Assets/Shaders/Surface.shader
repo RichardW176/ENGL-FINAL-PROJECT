@@ -31,6 +31,10 @@ Shader "CleanInstall/Surface"
         _Grain ("Mottle / Grain", Range(0, 1)) = 0.1
         _GrainScale ("Mottle Scale", Float) = 3
         _SmoothVar ("Smoothness Variation", Range(0, 0.5)) = 0.05
+        [Header(Sand beside water)]
+        _Shore ("Waterline z, damp band (m), its fade (m), on (0 or 1)", Vector) = (0, 4, 1.5, 0)
+        _WetTint ("Wet Sand Tint", Color) = (0.78, 0.76, 0.75, 1)
+        _WetSmoothness ("Wet Sand Smoothness", Range(0, 1)) = 0.6
     }
     SubShader
     {
@@ -56,7 +60,14 @@ Shader "CleanInstall/Surface"
             half _Grain;
             half _GrainScale;
             half _SmoothVar;
+            float4 _Shore;
+            half4 _WetTint;
+            half _WetSmoothness;
         CBUFFER_END
+
+        // The tide on the Shore (ShoreBoard): x is how far up the beach the last wash reached, in metres
+        // from where the sea rests; y is how wet it has left the sand, 1 falling to 0 as it dries.
+        float4 _CITideWet;
         ENDHLSL
 
         Pass
@@ -234,12 +245,29 @@ Shader "CleanInstall/Surface"
                 albedo *= 1.0 - seam * _SeamDark;
                 smooth *= 1.0 - seam * 0.6;
             #elif defined(_PATTERN_SAND)
-                // _Tile.y is the distance between ripples; they wander, and fade out with distance.
+                // _Tile.y is the distance between ripples. They wander a little, enough not to be ruled lines
+                // and not so much that they bunch up, and they fade out with distance.
                 float wave = max(_Tile.y, 0.05);
-                float phase = (uv.y + Fbm(uv * 0.35) * 2.4 + Fbm(uv * 0.11 + 7.0) * 6.0) * (6.28318 / wave);
+                float phase = (uv.y + Fbm(uv * 0.35) * 0.5 + Fbm(uv * 0.11 + 7.0) * 1.2) * (6.28318 / wave);
                 float rippleFade = saturate(1.0 - px * 7.0 / wave);
-                bend.y += cos(phase) * _Bevel * 0.6 * rippleFade;
+
+                // Toward the water the same sand is damp: darker, glassier, its ripples worn nearly flat.
+                // The edge of the damp wanders the way a tide line does, and the dunes stand clear of it.
+                float wet = 0.0, soaked = 0.0;
+                if (_Shore.w > 0.5)
+                {
+                    float inland = _Shore.x - i.positionWS.z;   // metres up the beach from where the water rests
+                    float wander = (ValueNoise(float2(i.positionWS.x * 0.23, 3.7)) - 0.5) * 0.5 + (ValueNoise(float2(i.positionWS.x * 0.9, 9.1)) - 0.5) * 0.2;
+                    float low = 1.0 - smoothstep(0.02, 0.22, i.positionWS.y);
+                    wet = (1.0 - smoothstep(_Shore.y, _Shore.y + _Shore.z, inland + wander)) * low;
+                    // Where the last wash reached, the sand is soaked through, and dries.
+                    soaked = _CITideWet.y * (1.0 - smoothstep(_CITideWet.x - 0.3, _CITideWet.x + 0.3, inland + wander * 0.6)) * low;
+                    wet = max(wet, soaked);
+                }
+                bend.y += cos(phase) * _Bevel * 0.6 * rippleFade * (1.0 - wet * 0.55);
                 albedo *= 1.0 + sin(phase) * 0.05 * rippleFade;
+                albedo *= lerp(half3(1.0, 1.0, 1.0), _WetTint.rgb, wet) * (1.0 - soaked * 0.22);
+                smooth = lerp(smooth, _WetSmoothness, wet) + soaked * 0.25;
             #endif
 
                 float3 n = normalize(normalize(i.normalWS) + T * bend.x + B * bend.y);

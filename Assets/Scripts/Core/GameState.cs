@@ -24,7 +24,7 @@ namespace CleanInstall
     /// <summary>What the facility has done to the player's appearance. Derived entirely from <see cref="GameState"/>.</summary>
     public struct Appearance : IEquatable<Appearance>
     {
-        public bool hairStandardized;   // The Porch lost (or not yet won back)
+        public bool hairStandardized;   // Memory 00 (the costume, the braids) lost, or not yet won back
         public bool toneNeutralized;    // Home lost: warmth drained
         public bool hueCorrected;       // The Shore lost: shifted toward the facility default
         public bool eyesStandardized;   // The Mirror lost
@@ -147,7 +147,7 @@ namespace CleanInstall
 
         public static string Title(MemoryId id) => id switch
         {
-            MemoryId.Porch => "THE PORCH",
+            MemoryId.Porch => "THE COSTUME",   // (the id keeps its first name: saves and dev masks refer to it)
             MemoryId.Home => "HOME",
             MemoryId.Shore => "THE SHORE",
             _ => "THE MIRROR",
@@ -165,13 +165,18 @@ namespace CleanInstall
 
         public static string Summary(MemoryId id) => id switch
         {
-            MemoryId.Porch => "Saturday morning. Her mother's hands in her hair.",
-            MemoryId.Home => "A kitchen full of voices. Everyone had a word for the pot.",
-            MemoryId.Shore => "The water, and the ones who learned to breathe.",
-            _ => "Herself. Every time she has stood here before.",
+            MemoryId.Porch => "Halloween. Two coiled braids, a toy sword, a space princess.",   // Womack, pp. 5-6
+            MemoryId.Home => "A kitchen full of voices. A recipe nobody wrote down.",          // Reed's "jes grew", in Nelson, p. 7
+            MemoryId.Shore => "The water, and the country the unborn built under it.",          // Drexciya, in Gaskins, pp. 68-69
+            _ => "Her shadow. Every time she has stood here before.",                           // Peele's Us, in Musser, p. 22
         };
 
         /// <summary>What the facility does to her profile when this memory goes.</summary>
+        // The facility never says "race". It says "default", "neutral", "standard": the avatar that comes as the
+        // default setting and the one-size-fits-all body in Alaoui (pp. 202, 204), the virtual worlds that play down
+        // skin colour and hair texture in Spencer (p. 17), and the raceless, bodiless future Nelson describes being
+        // sold (pp. 1, 4). Each correction is tied to a memory because, in those papers, the body is where the
+        // history is kept.
         public static string Correction(MemoryId id) => id switch
         {
             MemoryId.Porch => "hair: default",

@@ -38,7 +38,9 @@ and `Shapes.cs` with the chosen file and calls `unity command script run`.
 - **The air** is one full-screen pass, `Assets/Shaders/Fog.shader`, installed on the renderer by `Look.cs`.
   It draws distance haze, a second slow fade for the outdoors, a low layer of mist, a glow toward the sun, and
   the glow of nearby lamps. Each scene sets its values with `B.Air(...)`, which adds an `Atmosphere`
-  component; `B.AirZone(...)` gives a box its own air (the hidden passage). Unity's built-in fog is off.
+  component; `B.AirZone(...)` gives a box its own air (the hidden passage, and the light beyond each way
+  out). Zones are blended by where the camera stands, lowest `order` first, so where two overlap the higher
+  one has the final say. Unity's built-in fog is off.
 - **Light you can see** (shafts under ceiling lights and through windows, banks of sea mist) is
   `Assets/Shaders/Volume.shader` on plain cubes: `B.Volume(...)` with a `B.BeamMat` or `B.MistMat`. Passing
   a light makes the shaft follow that light's brightness and colour.
@@ -46,8 +48,9 @@ and `Shapes.cs` with the chosen file and calls `unity command script run`.
   wall panels, floorboards, sand ripples or a plain mottle, drawn in the shader and laid out in world space.
 - **Models** come from `Shapes.cs`: `B.RBox` (a box with rounded edges), `B.Slab` (a plate with rounded
   corners), `B.Turned` (a shape turned on a lathe), `B.Pipe` and `B.Limb` (tubes along a path), `B.Ring`,
-  `B.Orb`, `Shape.Rock`, `Shape.Ground`. Meshes are made at real size and saved per builder in
-  `Assets/Meshes/<Builder>.asset`.
+  `B.Orb`, `Shape.Rock`, `Shape.Ground`, and `Shape.Sheet` (ground whose rows and columns are placed with
+  `Shape.Marks`: fine where the shape matters, coarse where it does not). Meshes are made at real size and
+  saved per builder in `Assets/Meshes/<Builder>.asset`.
 
 ## Things to know before changing one
 
@@ -67,8 +70,39 @@ and `Shapes.cs` with the chosen file and calls `unity command script run`.
   the pass to draw into and the editor crashes on entering Play mode. `Look.cs` sets it.
 - **Pale world labels need something darker behind them.** The haze and bloom lift bright surfaces; the
   ingredient labels in the kitchen sit over wood boards for that reason.
+- **Labels that stand in a row do not turn to face the player.** `WorldLabel.faceCamera` is off for the
+  ingredient labels: turned one by one, they crossed each other from either end of the counter.
+- **Place a text through its rect once it has been measured.** After `ForceMeshUpdate`, a position given to
+  the text's transform is not what gets written into the scene; set `rectTransform.anchoredPosition3D`
+  instead, as the phrases behind the glass in `Mirror.cs` do.
+- **The sea and the sand share one tide.** `ShoreBoard` sets two shader globals, `_CITide` and `_CITideWet`.
+  `Water.shader` and `Surface.shader` both read them, so the whole sea runs up the beach and the sand it
+  covered stays dark until it dries. There is no separate wave object.
+- **Each ending is walked into.** Past the gate and past the hidden passage, `LightRoom` builds a room of
+  glowing walls with an air zone that thickens toward it, and `FacilityLevel` fades the screen once she is a
+  few metres inside. Nothing in there stops her, so keep it empty: `City` skips the towers that would stand
+  in it.
 - Runtime code lives in `Assets/Scripts` (namespace `CleanInstall`); the builders only place objects and
-  fill in serialized fields. Dialogue, puzzles and UI are all in the runtime scripts.
+  fill in serialized fields. Puzzles and UI are all in the runtime scripts, and so is most of what is said.
+  What the relatives say is set in `Home.cs`, the phrases behind the glass in `Mirror.cs` and the first words
+  on the sand in `Shore.cs`. Every line that is not Clarity's sits under a comment naming the course reading
+  and the passage it retells.
+
+## Clarity's lines
+
+Everything Clarity says is data, not code: `Assets/Resources/Dialogue/Clarity.json`, one entry per line with
+its `id`, its `text`, and a note on when it comes up. A level asks for a line by id through
+`ClarityScript.Line(id)`. In the Editor the file is read from disk and looked at again each time a line is
+asked for, so a line rewritten while the game is running is what she says the next time it comes up. A build
+reads the copy it was built with. Keep the ids. An empty `text` makes her skip that line, `{count}` and
+`{name}` are filled in by the game, and `[[word]]` draws a redaction bar over the word.
+
+`Tools/ClarityEditor/index.html` is the page for rewriting her lines. Published as a claude.ai artifact and
+installed as an app from the Claude desktop app, it saves each change straight into that file; opened any
+other way it is a copy to read. The page carries the script inside it: the `script-snapshot` tag holds the file
+as it stood when the page was published, and `script-first-draft` holds the first wording of every line
+rewritten since the script was first drafted, which is what “Edited” and “Restore original” go by. Refresh
+both from the file before publishing the page again.
 
 ## Jumping around while testing
 

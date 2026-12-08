@@ -11,10 +11,25 @@ namespace CleanInstall.Build
     public static class Shore
     {
         const float SlopeDegrees = 4f, SlopeStartZ = 2f, WaterLevel = -0.35f;
+        // The beach does not crease where the slope starts: it bends over, across this many metres centred on that line.
+        const float BendLength = 3f, BendStart = SlopeStartZ - BendLength * 0.5f;
         static float Tan => Mathf.Tan(SlopeDegrees * Mathf.Deg2Rad);
 
-        /// <summary>Height of the sand at a given Z.</summary>
-        static float SandY(float z) => z <= SlopeStartZ ? 0f : -(z - SlopeStartZ) * Tan;
+        /// <summary>World Z of the line where the sea rests against the sand.</summary>
+        static float WaterlineZ => SlopeStartZ + (-WaterLevel) / Tan;
+
+        /// <summary>
+        /// Height of the sand at a given Z: level, bending over into the slope. The sea and the sand work the same sum
+        /// out in their shaders (Water's _Beach, Surface's _Shore), so change it here and there together.
+        /// </summary>
+        static float SandY(float z)
+        {
+            float u = Mathf.Clamp(z - BendStart, 0f, BendLength);
+            return -Tan * (u * u / (2f * BendLength) + Mathf.Max(z - BendStart - BendLength, 0f));
+        }
+
+        /// <summary>How steeply the sand falls at a given Z, in degrees.</summary>
+        static float SandPitch(float z) => Mathf.Atan(Tan * Mathf.Clamp01((z - BendStart) / BendLength)) * Mathf.Rad2Deg;
 
         /// <summary>How high the dunes stand at a point outside the part of the beach she can walk on (0 inside it).</summary>
         static float DuneY(float x, float z)
@@ -33,9 +48,12 @@ namespace CleanInstall.Build
             var scene = B.NewScene();
             Shape.Begin("Shore");
 
-            // sand with wind ripples that the low sun rakes across; the wet strip near the water is darker and glassier
+            // One sand for the whole beach, with wind ripples that the low sun rakes across. Toward the water the
+            // shader takes it damp (darker, glassier, flatter), and soaks it where the tide has just been.
             var sand = B.Surface("S_Sand", B.Hex("C9AE8C"), 0.14f, B.Pattern.Sand, new Vector2(1f, 0.34f), 0f, 0f, 0.2f, 0f, 0f, 0.16f, 0.5f, 0.05f);
-            var wetSand = B.Surface("S_WetSand", B.Hex("9C8468"), 0.62f, B.Pattern.Sand, new Vector2(1f, 0.6f), 0f, 0f, 0.1f, 0f, 0f, 0.12f, 0.4f, 0.12f);
+            sand.SetVector("_Shore", new Vector4(WaterlineZ, 4.2f, 1.6f, 1f));   // damp for 4.2 m up from the water (all of the writing), dry 1.6 m beyond
+            sand.SetColor("_WetTint", new Color(0.78f, 0.765f, 0.75f));
+            sand.SetFloat("_WetSmoothness", 0.62f);
             var rock = B.Surface("S_Rock", B.Hex("3C3A44"), 0.28f, B.Pattern.Plain, Vector2.one, 0f, 0f, 0f, 0f, 0f, 0.5f, 2.2f, 0.18f);
             var wood = B.Lit("S_Driftwood", B.Hex("8C7B6B"), 0.15f);
             var print = B.Lit("S_Footprint", B.Hex("8E7860"), 0.1f);
@@ -64,13 +82,17 @@ namespace CleanInstall.Build
             var env = B.Group(root, "Environment");
             var lights = B.Group(root, "Lighting");
 
-            // ---- sand: a flat upper beach and a wet slope running down into the water
-            B.Box(env, "Upper Beach", new Vector3(0f, -0.5f, -14f), new Vector3(160f, 1f, 32f), sand);
-            B.Box(env, "Wet Slope", new Vector3(0f, -1.5452f, 16.929f), new Vector3(160f, 1f, 30f), wetSand, true, true, new Vector3(SlopeDegrees, 0f, 0f));
+            // ---- sand: one sheet for all of it. Level where she walks, bending over into the slope that runs down
+            // under the water, rising into dunes behind and beside to hold the eye in. Finest where the slope turns.
+            var beach = B.Model(env, "Beach", Shape.Sheet("beach",
+                Shape.Marks(-90f, 0.5f, 90f),
+                Shape.Marks(-52f, 0.75f, -19f, 0.5f, 0f, 0.25f, 10f, 1f, 24f),
+                (x, z) => SandY(z) + DuneY(x, z)), Vector3.zero, sand, false);
+            beach.GetComponent<MeshRenderer>().receiveShadows = true;
 
-            // dunes behind and beside, to hold the eye in: one sheet of ground, flat (and just under the beach) where she walks
-            var dunes = B.Model(env, "Dunes", Shape.Ground("dunes", 180f, 76f, 120, 50, (x, z) => SandY(z - 14f) + DuneY(x, z - 14f) - 0.03f), new Vector3(0f, 0f, -14f), sand, false);
-            dunes.GetComponent<MeshRenderer>().receiveShadows = true;
+            // What she walks on is plainer: a level plane and a slope under the sand (the bend between them is a few centimetres).
+            B.Blocker(env, "Upper Beach Ground", new Vector3(0f, -0.5f, -14f), new Vector3(160f, 1f, 32f));
+            B.Blocker(env, "Slope Ground", new Vector3(0f, -1.5452f, 16.929f), new Vector3(160f, 1f, 30f)).transform.localRotation = Quaternion.Euler(SlopeDegrees, 0f, 0f);
 
             // beach grass along the crests, bent the way the wind goes
             var rng = new System.Random(52);
@@ -128,7 +150,7 @@ namespace CleanInstall.Build
                 float z = -11.2f + i * 0.82f;
                 float x = (i % 2 == 0 ? -0.13f : 0.13f) + Mathf.Sin(i * 0.9f) * 0.06f;
                 var p = B.Ball(env, "Footprint " + i, new Vector3(x, SandY(z) + 0.004f, z), new Vector3(0.11f, 0.012f, 0.26f), print, false, false);
-                p.transform.localRotation = Quaternion.Euler(z > SlopeStartZ ? SlopeDegrees : 0f, (i % 2 == 0 ? -8f : 8f), 0f);
+                p.transform.localRotation = Quaternion.Euler(SandPitch(z), (i % 2 == 0 ? -8f : 8f), 0f);
             }
 
             // ---- sea
@@ -138,20 +160,21 @@ namespace CleanInstall.Build
             waterMat.SetColor("_Horizon", B.Hex("E79A7C"));
             waterMat.SetColor("_SunColor", new Color(1.7f, 1.15f, 0.8f, 1f));
             waterMat.SetVector("_SunDir", new Vector4(0f, 0.07f, 1f, 0f));
-            waterMat.SetFloat("_ShoreZ", SlopeStartZ + (-WaterLevel) / Tan);
+            waterMat.SetFloat("_ShoreZ", WaterlineZ);
+            waterMat.SetVector("_Beach", new Vector4(BendStart, BendLength, Tan, 0f));
+            waterMat.SetColor("_SandColor", B.Hex("8E785F"));   // the wet sand, a shade darker for being under water
+            waterMat.SetFloat("_Clear", 0.45f);
             waterMat.SetFloat("_WaveHeight", 0.11f);
             waterMat.SetFloat("_WaveSpeed", 0.85f);
             waterMat.SetColor("_GlowColor", new Color(0.35f, 1.5f, 1.9f, 1f));
             waterMat.SetVector("_GlowCenter", new Vector4(0f, 0f, 36f, 0f));
             waterMat.SetFloat("_GlowRadius", 38f);
             waterMat.SetFloat("_Glow", 0.12f);
-            var sea = new GameObject("Sea");
-            sea.transform.SetParent(env, false);
-            sea.transform.localPosition = new Vector3(0f, WaterLevel, 110f);
-            sea.AddComponent<MeshFilter>().sharedMesh = GridMesh("WaterGrid", 150, 320f, 220f);
-            var seaRenderer = sea.AddComponent<MeshRenderer>();
-            seaRenderer.sharedMaterial = waterMat;
-            seaRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            // The sheet starts at the top of the beach, not at the waterline: that is the room the tide has to come in.
+            // Fine rows where the water meets the sand, coarser out to sea.
+            var sea = B.Model(env, "Sea", Shape.Sheet("sea", Shape.Marks(-160f, 2f, 160f), Shape.Marks(0f, 0.25f, 14f, 1f, 40f, 2f, 220f), (x, z) => 0f, 2f),
+                new Vector3(0f, WaterLevel, 0f), waterMat, false);
+            var seaRenderer = sea.GetComponent<MeshRenderer>();
             level.water = seaRenderer;
 
             // keep her on the beach
@@ -245,18 +268,11 @@ namespace CleanInstall.Build
             level.board = board;
 
             // what can be made out before she kneels: a line, half gone already
-            var teaser = B.Text(anchor, "Teaser", "we were ——— here in ———", new Vector3(0f, 0.05f, -0.004f), Vector3.zero, 1.7f,
+            var teaser = B.Text(anchor, "Teaser", "our mothers were ——— from the ———", new Vector3(0f, 0.05f, -0.004f), Vector3.zero, 1.7f,
                 new Color(0.16f, 0.11f, 0.08f, 0.8f), FontKind.SansItalic, 3.2f, 0.5f);
             board.teaser = teaser.gameObject;
 
-            var foamMat = B.Custom("S_Foam", "CleanInstall/Foam");
-            foamMat.SetColor("_Color", B.Hex("F2F6FF"));
-            foamMat.SetColor("_Water", B.Hex("A9CBD4"));
-            foamMat.SetFloat("_Scale", 8f);
-            var foam = B.Quad(anchor, "Foam Sheet", new Vector3(0f, 3f, -0.03f), new Vector2(5.2f, 3.6f), foamMat);
-            foam.GetComponent<Renderer>().enabled = false;
-            board.foam = foam.transform;
-            board.foamRenderer = foam.GetComponent<Renderer>();
+            board.waterlineZ = WaterlineZ;   // the tide that takes the words is the sea itself: the board tells it how far to come
 
             var view = B.Point(root, "Board View", new Vector3(0f, 2.75f, 2.7f));
             view.LookAt(new Vector3(0f, SandY(boardZ), boardZ + 0.1f));
@@ -272,45 +288,6 @@ namespace CleanInstall.Build
             Shape.End();
             B.SaveScene(scene, "Shore");
             return "Shore built: " + root.GetComponentsInChildren<Renderer>(true).Length + " renderers";
-        }
-
-        /// <summary>A flat grid in the XZ plane, dense enough for the water shader to bend.</summary>
-        static Mesh GridMesh(string name, int cells, float width, float length)
-        {
-            B.EnsureDir("Assets/Meshes");
-            string path = "Assets/Meshes/" + name + ".asset";
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            bool isNew = mesh == null;
-            if (isNew) mesh = new Mesh { name = name };
-            int n = cells + 1;
-            var verts = new Vector3[n * n];
-            var uvs = new Vector2[n * n];
-            for (int z = 0; z < n; z++)
-                for (int x = 0; x < n; x++)
-                {
-                    float u = x / (float)cells, v = z / (float)cells;
-                    verts[z * n + x] = new Vector3((u - 0.5f) * width, 0f, (v - 0.5f) * length);
-                    uvs[z * n + x] = new Vector2(u, v);
-                }
-            var tris = new int[cells * cells * 6];
-            int t = 0;
-            for (int z = 0; z < cells; z++)
-                for (int x = 0; x < cells; x++)
-                {
-                    int i = z * n + x;
-                    tris[t++] = i; tris[t++] = i + n; tris[t++] = i + 1;
-                    tris[t++] = i + 1; tris[t++] = i + n; tris[t++] = i + n + 1;
-                }
-            mesh.Clear();
-            mesh.indexFormat = IndexFormat.UInt32;
-            mesh.vertices = verts;
-            mesh.uv = uvs;
-            mesh.triangles = tris;
-            mesh.RecalculateNormals();
-            mesh.bounds = new Bounds(Vector3.zero, new Vector3(width, 4f, length));
-            if (isNew) AssetDatabase.CreateAsset(mesh, path);
-            else EditorUtility.SetDirty(mesh);
-            return mesh;
         }
     }
 }

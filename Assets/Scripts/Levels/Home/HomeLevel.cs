@@ -44,8 +44,8 @@ namespace CleanInstall
             Player.SetControl(false, true);
             yield return MemoryCard(MemoryId.Home);
             Player.SetControl(true, true);
-            yield return Clarity("Here we are. Please don't touch anything.");
-            yield return Clarity("I'm matching each item to a standard record. Anything that doesn't match gets corrected.");
+            yield return Clarity("home.here-we-are");
+            yield return Clarity("home.matching");
             if (!matching) Hud.SetObjective("Listen to your family", heard + " / " + relatives.Length);
 
             while (!finished) yield return null;
@@ -90,7 +90,7 @@ namespace CleanInstall
             if (!namesRemarked)
             {
                 namesRemarked = true;
-                G.Narrator.Queue(Speakers.Clarity, "Those names aren't in my records. I've removed them for your comfort.");
+                ClarityQueue("home.names");
             }
             if (heard >= relatives.Length && !matching) BeginMatching();
         }
@@ -101,8 +101,8 @@ namespace CleanInstall
             if (!matching) BeginMatching();
             if (pickupRemarked) return;
             pickupRemarked = true;
-            G.Narrator.Queue(Speakers.Clarity, "Please put that down. Unlisted substances can't be matched.");
-            G.Narrator.Queue(Speakers.Clarity, "If you insist on matching them yourself: one wrong match, and I correct the record.");
+            ClarityQueue("home.put-down");
+            ClarityQueue("home.one-wrong");
         }
 
         void BeginMatching()
@@ -141,7 +141,7 @@ namespace CleanInstall
                 Audio.Sfx("correction", 0.9f);
                 G.Post.Glitch(0.6f, 0.5f);
                 G.Fx.Flash(UI.C.Teal, 0.12f, 0.5f);
-                G.Narrator.Queue(Speakers.Clarity, "Mismatch. Correcting the record.");
+                ClarityQueue("home.mismatch");
                 r.Correct(item.spokenName);
                 G.Narrator.Queue(Speakers.Generic, r.CurrentLine);
 
@@ -160,7 +160,7 @@ namespace CleanInstall
                     orphan.Dissolve();
                     Audio.SfxAt("fragment_delete", orphan.transform.position, 0.7f);
                 }
-                if (wrong == 1) G.Narrator.Queue(Speakers.Clarity, "Two entries resolved. Isn't that tidier?");
+                if (wrong == 1) ClarityQueue("home.tidier");
             }
 
             UpdateObjective();
@@ -215,7 +215,9 @@ namespace CleanInstall
             }
             if (caller != null)
             {
-                if (caller.speakerId == "grandma") yield return Say(caller.Speaker, "Mm. That's it. That's the one.");
+                // Her book, made again (Reed's PaPa LaBas, in Nelson, pp. 7-8). The food is warm, which is what the girl
+                // above the floor was given in Us and her shadow was not (Musser, p. 22).
+                if (caller.speakerId == "grandma") yield return Say(caller.Speaker, "Mm. That's it. Now it is written.");
                 yield return Say(caller.Speaker, "Come taste this, " + Story.Name + ".");
             }
             // Someone has said her name. The facility has no field for it.
@@ -224,11 +226,11 @@ namespace CleanInstall
             Hud.Toast(ToastKind.Warning, "UNAUTHORIZED ENTRY", "Name field  ·  “" + Story.Name + "”", 6f);
             Audio.Sfx("ui_deny", 0.6f);
             yield return Wait(1.4f);
-            yield return Clarity("…That name is not in your file.");
+            yield return Clarity("home.kept.name");
             G.ResolveMemory(MemoryId.Home, true, intact / (float)relatives.Length);
             yield return Wait(1.5f);
-            yield return Clarity("You've chosen to retain a corrupted memory. That's permitted. It is also recorded.");
-            if (intact < relatives.Length) yield return Clarity("It's damaged, at least. Some of them won't be speaking again.");
+            yield return Clarity("home.kept.recorded");
+            if (intact < relatives.Length) yield return Clarity("home.kept.damaged");
             yield return Wait(0.6f);
         }
 
@@ -251,10 +253,10 @@ namespace CleanInstall
             if (steam != null) steam.Stop();
             yield return Wait(3.2f);
             G.Narrator.Clear();
-            yield return Clarity("There. A standard nutrition memory. Balanced. Quiet.");
+            yield return Clarity("home.lost.nutrition");
             G.ResolveMemory(MemoryId.Home, false);
             yield return Wait(1.2f);
-            yield return Clarity("Nobody in it to miss.");
+            yield return Clarity("home.lost.nobody");
             yield return Wait(0.8f);
         }
 

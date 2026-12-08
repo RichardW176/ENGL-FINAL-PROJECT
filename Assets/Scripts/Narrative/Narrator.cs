@@ -54,6 +54,8 @@ namespace CleanInstall
         Line Enqueue(Speaker speaker, string text, float hold)
         {
             var line = new Line { speaker = speaker, text = text, hold = hold };
+            // A line with no words in it has been cut from the script: it is over before it starts.
+            if (string.IsNullOrWhiteSpace(text)) { line.done = true; return line; }
             queue.Enqueue(line);
             if (runner == null) runner = StartCoroutine(Run());
             return line;

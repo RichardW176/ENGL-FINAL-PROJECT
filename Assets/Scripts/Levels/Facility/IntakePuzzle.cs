@@ -14,15 +14,24 @@ namespace CleanInstall
     /// </summary>
     public class IntakePuzzle : MonoBehaviour
     {
+        // Memory 00 retells the opening of Ytasha Womack, "Evolution of a Space Cadet" (Afrofuturism, pp. 5-6):
+        // a fourth-grader goes out on Halloween as the princess from a space film, in white, with her brother's
+        // sword and two coiled braids, explains herself door to door in the rain, notices who is missing from
+        // that future, and wishes herself into it. That somebody did the braids is Christina Sharpe's reading of
+        // a photographed girl, as Amber Musser quotes it (p. 40). The wording is the game's own; the last
+        // sentence is the one the clean ending keeps, with one word struck out.
         public static readonly string[] Fragments =
         {
-            "Saturday morning. Mama sits me down on the porch steps, between her knees.",
-            "She parts my hair with the tail of the comb. The grease is cold, then warm.",
-            "“Hold still, baby. Tender-headed, just like me.”",
-            "Her fingers move fast. She hums something older than both of us.",
-            "She ties off the last braid and turns my chin toward the light.",
-            "“There. Now you look like yourself.”",
+            "Halloween, fourth grade. I am going as the princess from the space movie.",
+            "Mama does my hair first. Two thick braids, coiled up over my ears.",
+            "Then white from collar to socks, and my brother's toy sword through my belt.",
+            "It is pouring. At every door I explain: a princess, yes, but from outer space.",
+            "On the way home I count who in that movie looks like me. Not many.",
+            "So I wish myself into it. I have been looking for myself up there ever since.",
         };
+
+        /// <summary>What the clean ending leaves of this memory: its last sentence, with her struck out of it.</summary>
+        public const string Remainder = "“I have been looking for [[myself]] up there ever since.”";
 
         static readonly int[] StartOrder = { 2, 5, 0, 4, 1, 3 };
 

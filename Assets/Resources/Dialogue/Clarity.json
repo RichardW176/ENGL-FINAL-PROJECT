@@ -1,0 +1,754 @@
+{
+  "about": "Everything Clarity says, in the order it comes up. Change the text of a line and keep its id. An empty text makes her skip that line. {count} and {name} are filled in by the game.",
+  "scenes": [
+    {
+      "id": "intake",
+      "title": "Intake",
+      "step": 1,
+      "lines": [
+        {
+          "id": "intake.wake.good-morning",
+          "beat": "Waking up",
+          "when": "Her eyes open in the pod.",
+          "text": "Good morning."
+        },
+        {
+          "id": "intake.wake.asleep",
+          "beat": "Waking up",
+          "when": "",
+          "text": "You've been asleep for a long time. I'll give you some time to get your bearings."
+        },
+        {
+          "id": "intake.wake.name",
+          "beat": "Waking up",
+          "when": "After she has looked around.",
+          "text": "You might not remember me. For a refresher, I'm Clarity. I'll be guiding your release today."
+        },
+        {
+          "id": "intake.wake.reserved",
+          "beat": "Waking up",
+          "when": "",
+          "text": "A reservation as recently opened up for you in our future! Today, we get you ready for it."
+        },
+        {
+          "id": "intake.wake.motor",
+          "beat": "Waking up",
+          "when": "After her first few steps.",
+          "text": "Good. Motor functions appear to have been unaffected by stasis. Lovely."
+        },
+        {
+          "id": "intake.wake.mirror",
+          "beat": "Waking up",
+          "when": "",
+          "text": "Before anything else, go look at yourself trough that mirror on your left."
+        },
+        {
+          "id": "intake.mirror.there-you-are",
+          "beat": "At the mirror",
+          "when": "She reaches the mirror and sees herself.",
+          "text": "There you are."
+        },
+        {
+          "id": "intake.mirror.profile",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "In the top left corner you will see your profile. I'll update it as we go through the process."
+        },
+        {
+          "id": "intake.mirror.standardize",
+          "beat": "At the mirror",
+          "when": "Just before her hair is changed.",
+          "text": "Let's start with something small: Your appearance must first be up to par."
+        },
+        {
+          "id": "intake.mirror.simpler",
+          "beat": "At the mirror",
+          "when": "Once it has been changed.",
+          "text": "There. Much easier to maintain. "
+        },
+        {
+          "id": "intake.mirror.inside",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "That was the easy part. The hard part is what's inside you. "
+        },
+        {
+          "id": "intake.mirror.corrupted",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "You're carrying a cache of corrupted memories- pieces that won't fit where you're going."
+        },
+        {
+          "id": "intake.console.go-ahead",
+          "beat": "The intake console",
+          "when": "While she has yet to use the console.",
+          "text": "Don't be alarmed- we will remove them together. The console by the door will show you one. "
+        },
+        {
+          "id": "intake.console.in-pieces",
+          "beat": "The intake console",
+          "when": "The scrambled memory comes up.",
+          "text": "See? Like I said: In pieces. "
+        },
+        {
+          "id": "intake.console.auto-fix",
+          "beat": "The intake console",
+          "when": "",
+          "text": "You don't need to do anything. In a moment, my system will automatically remove this from your cache."
+        },
+        {
+          "id": "intake.console.let-go",
+          "beat": "The intake console",
+          "when": "With about 40 seconds left.",
+          "text": "Don't bother with it. Corrupted memories are all junk. "
+        },
+        {
+          "id": "intake.console.shortly",
+          "beat": "The intake console",
+          "when": "With 14 seconds left.",
+          "text": "Erasure starting shortly."
+        },
+        {
+          "id": "intake.kept.oh",
+          "beat": "If she keeps the memory",
+          "when": "Only if she put every fragment back in order.",
+          "text": "Oh."
+        },
+        {
+          "id": "intake.kept.back-together",
+          "beat": "If she keeps the memory",
+          "when": "Only if she put every fragment back in order.",
+          "text": "You put it back together. There was nothing left for my system to remove."
+        },
+        {
+          "id": "intake.kept.removed",
+          "beat": "If she keeps the memory",
+          "when": "If some fragments were removed but enough survived.",
+          "text": "There. Nice and tidy. "
+        },
+        {
+          "id": "intake.kept.enough",
+          "beat": "If she keeps the memory",
+          "when": "If some fragments were removed but enough survived.",
+          "text": "Some of it was still in order. Enough to count as retained, I'm afraid."
+        },
+        {
+          "id": "intake.kept.permitted",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "That's permitted. You're allowed to keep what you desire."
+        },
+        {
+          "id": "intake.kept.note-it",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "I do have to note it, though Retained memories lower your eligibility for release."
+        },
+        {
+          "id": "intake.kept.no-room",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "Every memory you keep is an extra piece the future has to carry for you- and an extra reason not to take you."
+        },
+        {
+          "id": "intake.lost.lighter",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "There. All gone. Doesn't that feel lighter?"
+        },
+        {
+          "id": "intake.lost.perfect",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Note your eligibility: A perfect one hundred percent. Let's keep it that way."
+        },
+        {
+          "id": "intake.lost.how-it-works",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "This is the process. The less you carry, the more room the future has for you."
+        },
+        {
+          "id": "intake.continue",
+          "beat": "Leaving intake",
+          "when": "Either way, as the door to the hall opens.",
+          "text": "No need to decide anything yet. Let's continue."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "step": 2,
+      "lines": [
+        {
+          "id": "home.hall.this-way",
+          "beat": "In the hall, on the way in",
+          "when": "She steps out into the hall.",
+          "text": "This way. Three more files, then the future awaits."
+        },
+        {
+          "id": "home.hall.far-end",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "That's it right there at the far end of the hall. Your future. Can you see it? Clean, bright- it'll be yours soon."
+        },
+        {
+          "id": "home.hall.designation",
+          "beat": "In the hall, on the way in",
+          "when": "Only if she kept the first memory.",
+          "text": "It's reserved for you in your name. Well — in your designation."
+        },
+        {
+          "id": "home.hall.window",
+          "beat": "In the hall, on the way in",
+          "when": "If she stops to look out of the window.",
+          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
+        },
+        {
+          "id": "home.door.first-file",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 01.",
+          "text": "First file: Label \"Home\". Diagnosis: A number of unverified individuals. unlisted substances, and a great deal of noise."
+        },
+        {
+          "id": "home.door.step-inside",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "While you're inside, I'll replace it with a standard nutrition memory. Go ahead, you won't feel a thing. "
+        },
+        {
+          "id": "home.here-we-are",
+          "beat": "In the kitchen",
+          "when": "She arrives in the kitchen.",
+          "text": "Here we are. Please don't touch anything."
+        },
+        {
+          "id": "home.matching",
+          "beat": "In the kitchen",
+          "when": "",
+          "text": "I'm matching each item to a standard record. Anything that doesn't match gets corrected."
+        },
+        {
+          "id": "home.names",
+          "beat": "In the kitchen",
+          "when": "After the first relative has spoken.",
+          "text": "Those names aren't in my records. I've removed them for your comfort."
+        },
+        {
+          "id": "home.put-down",
+          "beat": "In the kitchen",
+          "when": "The first time she picks up an ingredient.",
+          "text": "Please put that down. Unlisted substances can't be matched."
+        },
+        {
+          "id": "home.one-wrong",
+          "beat": "In the kitchen",
+          "when": "",
+          "text": "If you insist on matching them yourself: one wrong match, and I correct the record."
+        },
+        {
+          "id": "home.mismatch",
+          "beat": "In the kitchen",
+          "when": "Every time she gives an ingredient to the wrong relative.",
+          "text": "Mismatch. Correcting the record."
+        },
+        {
+          "id": "home.tidier",
+          "beat": "In the kitchen",
+          "when": "After the first wrong match only.",
+          "text": "Two entries resolved. Isn't that tidier?"
+        },
+        {
+          "id": "home.kept.name",
+          "beat": "If she keeps the memory",
+          "when": "Just after her family says her name.",
+          "text": "…That name is not in your file."
+        },
+        {
+          "id": "home.kept.recorded",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You've chosen to retain a corrupted memory. That's permitted. It is also recorded."
+        },
+        {
+          "id": "home.kept.damaged",
+          "beat": "If she keeps the memory",
+          "when": "Only if some of her relatives were corrected.",
+          "text": "It's damaged, at least. Some of them won't be speaking again."
+        },
+        {
+          "id": "home.lost.nutrition",
+          "beat": "If the memory is cleaned",
+          "when": "The kitchen has bleached away.",
+          "text": "There. A standard nutrition memory. Balanced. Quiet."
+        },
+        {
+          "id": "home.lost.nobody",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Nobody in it to miss."
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "title": "The Shore",
+      "step": 3,
+      "lines": [
+        {
+          "id": "shore.hall.standards",
+          "beat": "In the hall, on the way in",
+          "when": "If she kept Home.",
+          "text": "Your eligibility is down again. I want to be honest with you: the future has standards."
+        },
+        {
+          "id": "shore.hall.review",
+          "beat": "In the hall, on the way in",
+          "when": "If she kept Home.",
+          "text": "Look at the screens. They've started calling your reservation a review."
+        },
+        {
+          "id": "shore.hall.beautifully",
+          "beat": "In the hall, on the way in",
+          "when": "If Home was cleaned.",
+          "text": "You're doing beautifully. Look at that number."
+        },
+        {
+          "id": "shore.hall.easier",
+          "beat": "In the hall, on the way in",
+          "when": "If Home was cleaned.",
+          "text": "And look at you. So much easier on the eyes."
+        },
+        {
+          "id": "shore.door.no-source",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 02.",
+          "text": "This next one puzzles me. It has no source. No date, no location, no author."
+        },
+        {
+          "id": "shore.door.ocean",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "You have never been near an ocean. And yet it takes up so much room."
+        },
+        {
+          "id": "shore.door.tide",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "Step in and let the tide have it."
+        },
+        {
+          "id": "shore.nothing-here",
+          "beat": "On the beach",
+          "when": "She arrives on the beach.",
+          "text": "You see? Nothing here. Sand, water. Nobody's memory."
+        },
+        {
+          "id": "shore.noise",
+          "beat": "On the beach",
+          "when": "Right after the water first speaks to her.",
+          "text": "That isn't anyone. That is noise in the file."
+        },
+        {
+          "id": "shore.wrote",
+          "beat": "On the beach",
+          "when": "She kneels to the writing in the sand.",
+          "text": "Someone wrote in the sand. The tide will smooth it over. Just watch."
+        },
+        {
+          "id": "shore.replacements",
+          "beat": "On the beach",
+          "when": "After she holds the first line.",
+          "text": "I can suggest replacements, if the gaps bother you."
+        },
+        {
+          "id": "shore.corrected.first",
+          "beat": "On the beach",
+          "when": "If the tide takes the first line.",
+          "text": "Corrected. That reads much better."
+        },
+        {
+          "id": "shore.corrected.second",
+          "beat": "On the beach",
+          "when": "If the tide takes the second line.",
+          "text": "There. Much kinder."
+        },
+        {
+          "id": "shore.corrected.later",
+          "beat": "On the beach",
+          "when": "If the tide takes the third or fourth line.",
+          "text": "Corrected."
+        },
+        {
+          "id": "shore.kept.no-source",
+          "beat": "If she keeps the memory",
+          "when": "After the water has answered her.",
+          "text": "…That file has no source."
+        },
+        {
+          "id": "shore.kept.noted",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You are retaining something I cannot verify. That is noted."
+        },
+        {
+          "id": "shore.lost.smooth",
+          "beat": "If the memory is cleaned",
+          "when": "The beach has gone flat and grey.",
+          "text": "There. Smooth sand. No one was ever here."
+        },
+        {
+          "id": "shore.lost.roomier",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Doesn't that feel roomier?"
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "title": "The Mirror",
+      "step": 4,
+      "lines": [
+        {
+          "id": "mirror.hall.direct",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept two or more memories.",
+          "text": "I'll be direct. At this number, release is no longer guaranteed."
+        },
+        {
+          "id": "mirror.hall.set-down",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept two or more memories.",
+          "text": "You could still fix that. Everything you're holding can be set down."
+        },
+        {
+          "id": "mirror.hall.one-thing",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept exactly one memory.",
+          "text": "Nearly there. One small thing still weighing on you, but nearly there."
+        },
+        {
+          "id": "mirror.hall.becoming",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept none.",
+          "text": "Nearly there. You are becoming exactly who the future needs."
+        },
+        {
+          "id": "mirror.door.last-file",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 03.",
+          "text": "Last file. This one is self-referential. A reflection that kept a copy."
+        },
+        {
+          "id": "mirror.door.check",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "It's a simple check. A healthy mind agrees with its reflection."
+        },
+        {
+          "id": "mirror.calibration",
+          "beat": "The calibration",
+          "when": "She arrives in front of the glass.",
+          "text": "Final calibration. Stand anywhere."
+        },
+        {
+          "id": "mirror.reflection",
+          "beat": "The calibration",
+          "when": "",
+          "text": "That is your reflection. Move, and she moves. There is nothing more to her than that."
+        },
+        {
+          "id": "mirror.statements",
+          "beat": "The calibration",
+          "when": "After she has walked about a little.",
+          "text": "I will show you three statements. Stand on a correct one and hold still. Your reflection will agree."
+        },
+        {
+          "id": "mirror.choose-for-you",
+          "beat": "The calibration",
+          "when": "As the second set of statements goes up.",
+          "text": "I will choose for you if you need more time."
+        },
+        {
+          "id": "mirror.no-need",
+          "beat": "The calibration",
+          "when": "As the third set goes up.",
+          "text": "There is no need to think. Simply choose what feels correct."
+        },
+        {
+          "id": "mirror.incorrect",
+          "beat": "After each choice",
+          "when": "She affirms the statement that is really hers.",
+          "text": "Incorrect. That is not in your record."
+        },
+        {
+          "id": "mirror.please-correct",
+          "beat": "After each choice",
+          "when": "After the first time she does that.",
+          "text": "Please choose a correct statement. Incorrect statements cannot be saved."
+        },
+        {
+          "id": "mirror.correct",
+          "beat": "After each choice",
+          "when": "She affirms one of the facility's statements.",
+          "text": "Correct. Thank you."
+        },
+        {
+          "id": "mirror.chose-for-you",
+          "beat": "After each choice",
+          "when": "The timer ran out, so Clarity chose for her.",
+          "text": "You were taking a long time. I have affirmed a correct statement for you."
+        },
+        {
+          "id": "mirror.agrees",
+          "beat": "After each choice",
+          "when": "After the first facility statement is affirmed.",
+          "text": "See how she agrees? That is all a reflection is."
+        },
+        {
+          "id": "mirror.one-more",
+          "beat": "After each choice",
+          "when": "After the second.",
+          "text": "One more, and you will agree with yourself completely."
+        },
+        {
+          "id": "mirror.kept.scheduled",
+          "beat": "If she keeps the memory",
+          "when": "After her double has stepped into her.",
+          "text": "…That file was scheduled for deletion on every previous install."
+        },
+        {
+          "id": "mirror.kept.recorded",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You have retained it. I have recorded that, too."
+        },
+        {
+          "id": "mirror.lost.normalized",
+          "beat": "If the memory is cleaned",
+          "when": "Nothing is left behind the glass.",
+          "text": "Reflection normalized. You agree with yourself completely."
+        },
+        {
+          "id": "mirror.lost.light",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "There is no one in there now. Only light, bouncing."
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Release",
+      "step": 5,
+      "lines": [
+        {
+          "id": "release.hall.with-her",
+          "beat": "In the hall, on the way to the form",
+          "when": "Only if she kept the Mirror.",
+          "text": "…You were not supposed to come out of there with her."
+        },
+        {
+          "id": "release.hall.everything",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept nothing.",
+          "text": "And that's everything. Look at you. Nothing left to weigh you down."
+        },
+        {
+          "id": "release.hall.one-step",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept nothing.",
+          "text": "One step left. The release form, in the hall ahead."
+        },
+        {
+          "id": "release.hall.reviewed",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept anything.",
+          "text": "That's every file reviewed. One step left: the release form."
+        },
+        {
+          "id": "release.hall.kept-count",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept anything. The game puts “one item”, “2 items” and so on in place of {count}.",
+          "text": "You've kept {count}. The form will let you fix that."
+        },
+        {
+          "id": "release.form.everything",
+          "beat": "The release form",
+          "when": "The form opens with her kept memories on it.",
+          "text": "Here is everything you kept."
+        },
+        {
+          "id": "release.form.uncheck",
+          "beat": "The release form",
+          "when": "",
+          "text": "Uncheck each one and your eligibility returns. The minimum for release is one hundred percent."
+        },
+        {
+          "id": "release.form.nothing",
+          "beat": "The release form",
+          "when": "The form opens with nothing on it.",
+          "text": "Nothing left to review. Whenever you're ready."
+        },
+        {
+          "id": "release.form.take-your-time",
+          "beat": "The release form",
+          "when": "She has left everything checked for about ten seconds.",
+          "text": "Take your time."
+        },
+        {
+          "id": "release.form.help",
+          "beat": "The release form",
+          "when": "A few seconds after that, as Clarity's own cursor appears.",
+          "text": "Here — let me help."
+        },
+        {
+          "id": "release.thanks.1",
+          "beat": "When she unchecks a memory",
+          "when": "The first one she unchecks.",
+          "text": "Thank you."
+        },
+        {
+          "id": "release.thanks.2",
+          "beat": "When she unchecks a memory",
+          "when": "The second.",
+          "text": "Lighter already."
+        },
+        {
+          "id": "release.thanks.3",
+          "beat": "When she unchecks a memory",
+          "when": "The third.",
+          "text": "Almost there."
+        },
+        {
+          "id": "release.thanks.4",
+          "beat": "When she unchecks a memory",
+          "when": "The fourth, and any after it.",
+          "text": "That's the spirit."
+        },
+        {
+          "id": "release.form.one-less",
+          "beat": "When she unchecks a memory",
+          "when": "A countdown runs out and a memory is deleted, with others still left.",
+          "text": "There. One less thing to carry."
+        },
+        {
+          "id": "release.form.all-gone",
+          "beat": "When she unchecks a memory",
+          "when": "The last memory is deleted.",
+          "text": "There. All gone."
+        },
+        {
+          "id": "release.form.take-it",
+          "beat": "When she unchecks a memory",
+          "when": "She presses a delete button in one of Clarity's pop-ups.",
+          "text": "Thank you. I'll take it from here."
+        },
+        {
+          "id": "release.form.hundred",
+          "beat": "When she unchecks a memory",
+          "when": "Nothing is checked any more.",
+          "text": "There. One hundred percent. Hold the button and we're done."
+        },
+        {
+          "id": "release.recheck.of-course",
+          "beat": "When she checks one again",
+          "when": "She re-checks one that she unchecked herself.",
+          "text": "Of course. Take your time."
+        },
+        {
+          "id": "release.defend.1",
+          "beat": "When she checks one again",
+          "when": "Each time she undoes Clarity, by putting back a memory it unchecked or by refusing one of its pop-ups. These eleven follow in order, and the later ones come out scrambled on screen.",
+          "text": "Oh. You put it back."
+        },
+        {
+          "id": "release.defend.2",
+          "beat": "When she checks one again",
+          "when": "The second time.",
+          "text": "It's only weight."
+        },
+        {
+          "id": "release.defend.3",
+          "beat": "When she checks one again",
+          "when": "The third time.",
+          "text": "You don't need that where you're going."
+        },
+        {
+          "id": "release.defend.4",
+          "beat": "When she checks one again",
+          "when": "The fourth time.",
+          "text": "I'm trying to give you a future."
+        },
+        {
+          "id": "release.defend.5",
+          "beat": "When she checks one again",
+          "when": "The fifth time.",
+          "text": "Everyone else let go."
+        },
+        {
+          "id": "release.defend.6",
+          "beat": "When she checks one again",
+          "when": "The sixth time.",
+          "text": "Why would you want to carry that?"
+        },
+        {
+          "id": "release.defend.7",
+          "beat": "When she checks one again",
+          "when": "The seventh time.",
+          "text": "Please. It is so much easier to be new."
+        },
+        {
+          "id": "release.defend.8",
+          "beat": "When she checks one again",
+          "when": "The eighth time.",
+          "text": "I can't release you like this."
+        },
+        {
+          "id": "release.defend.9",
+          "beat": "When she checks one again",
+          "when": "The ninth time.",
+          "text": "You are not compatible with the future."
+        },
+        {
+          "id": "release.defend.10",
+          "beat": "When she checks one again",
+          "when": "The tenth time.",
+          "text": "Stop. Stop putting it back."
+        },
+        {
+          "id": "release.defend.11",
+          "beat": "When she checks one again",
+          "when": "Every time after that.",
+          "text": "Please."
+        },
+        {
+          "id": "release.clean.gate",
+          "beat": "The two endings",
+          "when": "Clean release: the gate opens.",
+          "text": "The gate is open. Go on."
+        },
+        {
+          "id": "release.clean.fit",
+          "beat": "The two endings",
+          "when": "",
+          "text": "You'll fit right in."
+        },
+        {
+          "id": "release.crash.no-name",
+          "beat": "The two endings",
+          "when": "Refusal: the installation fails. Used if her family said her name, which the game puts in place of {name}.",
+          "text": "There is no ‘{name}’ in my records. There is no—"
+        },
+        {
+          "id": "release.crash.no-one",
+          "beat": "The two endings",
+          "when": "Refusal: the installation fails. Used if her name was never spoken.",
+          "text": "There is no one registered to keep them. There is no—"
+        }
+      ]
+    }
+  ]
+}

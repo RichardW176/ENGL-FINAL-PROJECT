@@ -7,12 +7,15 @@ namespace CleanInstall
     /// <summary>
     /// A floor pad with a statement floating above it. Standing on it and holding still affirms the statement.
     /// Each pad has a twin behind the glass, where the double stands when the player stands here.
+    /// Nothing says which statements the facility approves of: every pad looks the same, and there is only the
+    /// wording to go on. The verdict shows on a pad once it has been affirmed (<see cref="Reveal"/>), not before.
     /// </summary>
     public class AnswerPad : MonoBehaviour
     {
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         static readonly Color CorrectColor = new Color(0.27f, 0.86f, 0.8f);
         static readonly Color IncorrectColor = new Color(1f, 0.52f, 0.36f);
+        static readonly Color PlainColor = new Color(0.75f, 0.82f, 0.86f);
 
         public float radius = 0.85f;
         public Renderer ring;
@@ -38,7 +41,7 @@ namespace CleanInstall
         Vector3 fillScale = Vector3.one;
         float progress, hot, shown;
         Color ringColor = Color.white, twinColor = Color.white;
-        bool initialized;
+        bool initialized, revealed;
 
         void Init()
         {
@@ -58,25 +61,23 @@ namespace CleanInstall
             return d.sqrMagnitude <= radius * radius;
         }
 
-        /// <summary>Put a statement on the pad. When labels are hidden the facility's verdict only shows behind the glass.</summary>
-        public void Show(string text, bool incorrect, bool showLabel)
+        /// <summary>
+        /// Put a statement on the pad. <paramref name="incorrect"/> is what the facility makes of it, which the pad
+        /// keeps to itself until the statement has been affirmed.
+        /// </summary>
+        public void Show(string text, bool incorrect)
         {
             Init();
             Incorrect = incorrect;
             Active = true;
+            revealed = false;
             progress = 0f;
             statement.text = text;
-            label.text = showLabel ? (incorrect ? "INCORRECT" : "CORRECT") : "— — —";
-            label.color = showLabel ? (incorrect ? IncorrectColor : CorrectColor) : new Color(0.6f, 0.66f, 0.7f);
-            ringColor = showLabel ? (incorrect ? IncorrectColor : CorrectColor) : new Color(0.75f, 0.82f, 0.86f);
-            twinColor = incorrect ? IncorrectColor : CorrectColor;   // behind the glass the verdict always shows
+            label.text = "";
+            ringColor = twinColor = PlainColor;
             if (twinStatement != null) twinStatement.text = text;
-            if (twinLabel != null)
-            {
-                twinLabel.text = incorrect ? "INCORRECT" : "CORRECT";
-                twinLabel.color = incorrect ? IncorrectColor : CorrectColor;
-            }
-            if (twinGlow != null) twinGlow.color = incorrect ? new Color(1f, 0.7f, 0.4f) : new Color(0.7f, 0.85f, 0.9f);
+            if (twinLabel != null) twinLabel.text = "";
+            if (twinGlow != null) twinGlow.color = new Color(0.7f, 0.85f, 0.9f);
             StopAllCoroutines();
             StartCoroutine(Tween.Run(0.7f, k => SetVisible(Mathf.Lerp(shown, 1f, k)), Ease.OutCubic));
         }
@@ -99,8 +100,8 @@ namespace CleanInstall
             if (twinStatement != null) twinStatement.alpha = a * 0.9f;
             if (twinLabel != null) twinLabel.alpha = a;
             if (panel != null) panel.SetActive(a > 0.01f);
-            if (twinPanel != null) twinPanel.SetActive(a > 0.01f);
-            if (twinGlow != null) twinGlow.intensity = a * (Incorrect ? 1.6f : 0.5f);
+            if (twinPanel != null) twinPanel.SetActive(revealed && a > 0.01f);
+            if (twinGlow != null) twinGlow.intensity = a * (revealed && Incorrect ? 1.6f : 0.5f);
             Paint();
         }
 
@@ -141,13 +142,22 @@ namespace CleanInstall
             }
         }
 
-        /// <summary>The verdict lights up on the pad that was affirmed.</summary>
+        /// <summary>The statement has been affirmed: now the facility says what it makes of it, on both sides of the glass.</summary>
         public void Reveal()
         {
-            label.text = Incorrect ? "INCORRECT" : "CORRECT";
-            label.color = Incorrect ? IncorrectColor : CorrectColor;
-            ringColor = twinColor = Incorrect ? IncorrectColor : CorrectColor;
-            Paint();
+            revealed = true;
+            string verdict = Incorrect ? "INCORRECT" : "CORRECT";
+            Color color = Incorrect ? IncorrectColor : CorrectColor;
+            label.text = verdict;
+            label.color = color;
+            if (twinLabel != null)
+            {
+                twinLabel.text = verdict;
+                twinLabel.color = color;
+            }
+            if (twinGlow != null) twinGlow.color = Incorrect ? new Color(1f, 0.7f, 0.4f) : new Color(0.7f, 0.85f, 0.9f);
+            ringColor = twinColor = color;
+            SetVisible(shown);
         }
     }
 }

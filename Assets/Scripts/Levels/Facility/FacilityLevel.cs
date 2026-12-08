@@ -13,6 +13,12 @@ namespace CleanInstall
     {
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
+        /// <summary>
+        /// What all the air is tinted to once the facility has lost its light (the refusal). The scene builder
+        /// sets the air beyond the passage against this, so that it still comes out as morning.
+        /// </summary>
+        public static readonly Color DarkAir = new Color(0.5f, 0.53f, 0.6f);
+
         [Header("Spawns")]
         public Transform spawnIntake;
         public Transform spawnHall;
@@ -43,10 +49,12 @@ namespace CleanInstall
         public ReleaseTerminal releaseTerminal;
         public SlidingDoor releaseGate;
         public GameObject gateLight;
+        [Tooltip("The middle of the gate's opening, facing the way through it.")]
         public Transform gateThreshold;
         public SlidingDoor hiddenExit;
         public GameObject exitPassage;
         public Transform exitEntrance;
+        [Tooltip("The middle of the passage's far end, facing out into the light.")]
         public Transform exitThreshold;
         public Light[] releaseLights;
         public Light exitLight;
@@ -269,7 +277,7 @@ namespace CleanInstall
             intakeConsole.available = true;
             intakeConsole.onInteract = _ => used = true;
             Hud.SetObjective("Use the intake console");
-            G.Narrator.Queue(Speakers.Clarity, "The console by the door will show you one. Go ahead.");
+            ClarityQueue("intake.console.go-ahead");
             yield return Tween.Until(() => used);
             intakeConsole.available = false;
             Hud.SetObjective(null);
@@ -280,8 +288,8 @@ namespace CleanInstall
             G.UiMode = true;
             G.Narrator.AllowSkip = false;
             yield return Player.EnterFocus(intakeConsoleView, 46f, 1f);
-            G.Narrator.Queue(Speakers.Clarity, "See? It's in pieces. You don't need to do anything.");
-            G.Narrator.Queue(Speakers.Clarity, "In a moment, auto-fix will remove whatever doesn't fit.");
+            ClarityQueue("intake.console.in-pieces");
+            ClarityQueue("intake.console.auto-fix");
             var nudges = StartCoroutine(IntakeNudges());
             yield return intakePuzzle.Play();
             StopCoroutine(nudges);
@@ -300,25 +308,25 @@ namespace CleanInstall
                 Hud.Toast(ToastKind.Kept, "STANDARDIZATION REVERTED", "Source memory retained  ·  hair: original", 6f);
                 if (intakePuzzle.Perfect)
                 {
-                    yield return Clarity("Oh.");
-                    yield return Clarity("You put it back together. There was nothing left for auto-fix to remove.");
+                    yield return Clarity("intake.kept.oh");
+                    yield return Clarity("intake.kept.back-together");
                 }
                 else
                 {
-                    yield return Clarity("There. Auto-fix removed what didn't fit.");
-                    yield return Clarity("Some of it was still in order. Enough to count as retained, I'm afraid.");
+                    yield return Clarity("intake.kept.removed");
+                    yield return Clarity("intake.kept.enough");
                 }
-                yield return Clarity("That's permitted. You are allowed to keep things.");
-                yield return Clarity("I do have to note it. Retained items lower your release eligibility.");
-                yield return Clarity("Every memory you keep is a reason the future might not have room for you.");
+                yield return Clarity("intake.kept.permitted");
+                yield return Clarity("intake.kept.note-it");
+                yield return Clarity("intake.kept.no-room");
             }
             else
             {
-                yield return Clarity("There. All gone. Doesn't that feel lighter?");
-                yield return Clarity("Your eligibility is perfect, by the way. One hundred percent.");
-                yield return Clarity("That is how this works. The less you carry, the more room the future has for you.");
+                yield return Clarity("intake.lost.lighter");
+                yield return Clarity("intake.lost.perfect");
+                yield return Clarity("intake.lost.how-it-works");
             }
-            G.Narrator.Queue(Speakers.Clarity, "No need to decide anything yet. Let's continue.");
+            ClarityQueue("intake.continue");
             intakeDoor.SetOpen(true);
             G.SetStage(Stage.HallToHome);
         }
@@ -328,32 +336,32 @@ namespace CleanInstall
         {
             Player.SetControl(false, true);
             yield return Wait(0.5f);
-            yield return Clarity("Good morning.");
-            yield return Clarity("You've been asleep for a while. That's normal. Take a moment.");
+            yield return Clarity("intake.wake.good-morning");
+            yield return Clarity("intake.wake.asleep");
             Hud.ShowHint("look", G.Input.LookGlyph, "Look around");
             float a0 = Player.AngleLooked;
             yield return Tween.Until(() => Player.AngleLooked - a0 > 70f, 9f);
             Hud.HideHint("look");
-            yield return Clarity("I'm Clarity. I'll be guiding your release.");
-            yield return Clarity("There is a place reserved for you in the future. Today we get you ready for it.");
+            yield return Clarity("intake.wake.name");
+            yield return Clarity("intake.wake.reserved");
 
             Player.SetControl(true, true);
             Hud.ShowHint("move", G.Input.MoveGlyph, "Move");
             float d0 = Player.DistanceWalked;
             yield return Tween.Until(() => Player.DistanceWalked - d0 > 1.2f, 14f);
             Hud.HideHint("move");
-            yield return Clarity("Good. Motor functions are lovely.");
-            yield return Clarity("Before anything else, come and see yourself. The mirror, on your left.");
+            yield return Clarity("intake.wake.motor");
+            yield return Clarity("intake.wake.mirror");
             Hud.SetObjective("Look in the mirror");
             yield return Tween.Until(() => Near(mirrorPoint, 1.8f) && Facing(mirrorLook.position, 42f));
             Hud.SetObjective(null);
 
             Audio.Sfx("ui_confirm", 0.7f);
             Hud.Profile.Show();
-            yield return Clarity("There you are.");
-            yield return Clarity("That's your profile, in the corner. I'll keep it up to date as we go.");
+            yield return Clarity("intake.mirror.there-you-are");
+            yield return Clarity("intake.mirror.profile");
             yield return Wait(0.9f);
-            yield return Clarity("We'll start with something small. Appearance standardization.");
+            yield return Clarity("intake.mirror.standardize");
 
             // The first correction happens to her without asking.
             State.appearanceStandardized = true;
@@ -364,17 +372,17 @@ namespace CleanInstall
             G.Fx.Flash(UI.C.Teal, 0.14f, 0.6f);
             Hud.Toast(ToastKind.Lost, "APPEARANCE STANDARDIZED", "Profile corrected  ·  hair: default", 5f);
             yield return Wait(2.6f);
-            yield return Clarity("There. Much simpler to maintain.");
-            yield return Clarity("That was the easy part. The rest is on the inside.");
-            yield return Clarity("You're carrying corrupted memories. Fragments. Things that won't fit where you're going.");
+            yield return Clarity("intake.mirror.simpler");
+            yield return Clarity("intake.mirror.inside");
+            yield return Clarity("intake.mirror.corrupted");
         }
 
         IEnumerator IntakeNudges()
         {
             yield return Tween.Until(() => intakePuzzle.TimeLeft < 42f && intakePuzzle.TimeLeft > 0f);
-            G.Narrator.Queue(Speakers.Clarity, "Really, you can let it go. It's only a morning.");
+            ClarityQueue("intake.console.let-go");
             yield return Tween.Until(() => intakePuzzle.TimeLeft < 14f);
-            G.Narrator.Queue(Speakers.Clarity, "Auto-fix is starting shortly.");
+            ClarityQueue("intake.console.shortly");
         }
 
         IEnumerator HallToHome()
@@ -394,23 +402,23 @@ namespace CleanInstall
         {
             yield return Tween.Until(() => Player.transform.position.z > hallStart.position.z);
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("This way. Three more files, then release.");
-            yield return Clarity("That's it, at the far end of the hall. Your future. Clean, bright, everything provided.");
-            if (State.Kept(MemoryId.Porch)) yield return Clarity("It's reserved in your name. Well — in your designation.");
+            yield return Clarity("home.hall.this-way");
+            yield return Clarity("home.hall.far-end");
+            if (State.Kept(MemoryId.Porch)) yield return Clarity("home.hall.designation");
             var window = StartCoroutine(WindowRemark());
             yield return UntilNear(door.arrivePoint, 5f);
             StopCoroutine(window);
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("First file. It's labeled ‘home.’ Unverified persons. Unlisted substances. A great deal of noise.");
+            yield return Clarity("home.door.first-file");
             Hud.SetObjective("Enter the memory: HOME");
-            yield return Clarity("Step inside. I'll replace it with a standard nutrition memory. You won't have to do a thing.");
+            yield return Clarity("home.door.step-inside");
         }
 
         IEnumerator WindowRemark()
         {
             yield return Tween.Until(() => Near(windowPoint, 2.6f) && Player.cam.transform.forward.x > 0.5f);
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("Go on, look. Everyone out there arrived the way you will. Light.");
+            yield return Clarity("home.hall.window");
         }
 
         /// <summary>Coming back out of a memory: react to how it went, then send her on to the next door.</summary>
@@ -436,20 +444,20 @@ namespace CleanInstall
             yield return Wait(1.2f);
             if (kept)
             {
-                yield return Clarity("Your eligibility is down again. I want to be honest with you: the future has standards.");
-                yield return Clarity("Look at the screens. They've started calling your reservation a review.");
+                yield return Clarity("shore.hall.standards");
+                yield return Clarity("shore.hall.review");
             }
             else
             {
-                yield return Clarity("You're doing beautifully. Look at that number.");
-                yield return Clarity("And look at you. So much easier on the eyes.");
+                yield return Clarity("shore.hall.beautifully");
+                yield return Clarity("shore.hall.easier");
             }
             yield return UntilNear(next.arrivePoint, 5f);
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("This next one puzzles me. It has no source. No date, no location, no author.");
-            yield return Clarity("You have never been near an ocean. And yet it takes up so much room.");
+            yield return Clarity("shore.door.no-source");
+            yield return Clarity("shore.door.ocean");
             Hud.SetObjective("Enter the memory: THE SHORE");
-            yield return Clarity("Step in and let the tide have it.");
+            yield return Clarity("shore.door.tide");
         }
 
         IEnumerator AfterShoreTalk(bool kept, MemoryDoor next)
@@ -458,22 +466,22 @@ namespace CleanInstall
             int keptCount = State.KeptCount;
             if (keptCount >= 2)
             {
-                yield return Clarity("I'll be direct. At this number, release is no longer guaranteed.");
-                yield return Clarity("You could still fix that. Everything you're holding can be set down.");
+                yield return Clarity("mirror.hall.direct");
+                yield return Clarity("mirror.hall.set-down");
             }
             else if (keptCount == 1)
             {
-                yield return Clarity("Nearly there. One small thing still weighing on you, but nearly there.");
+                yield return Clarity("mirror.hall.one-thing");
             }
             else
             {
-                yield return Clarity("Nearly there. You are becoming exactly who the future needs.");
+                yield return Clarity("mirror.hall.becoming");
             }
             yield return UntilNear(next.arrivePoint, 5f);
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("Last file. This one is self-referential. A reflection that kept a copy.");
+            yield return Clarity("mirror.door.last-file");
             Hud.SetObjective("Enter the memory: THE MIRROR");
-            yield return Clarity("It's a simple check. A healthy mind agrees with its reflection.");
+            yield return Clarity("mirror.door.check");
         }
 
         IEnumerator EnterMemory(MemoryDoor door, Stage next)
@@ -522,16 +530,16 @@ namespace CleanInstall
         {
             yield return Wait(1.2f);
             int kept = State.KeptCount;
-            if (State.Kept(MemoryId.Mirror)) yield return Clarity("…You were not supposed to come out of there with her.");
+            if (State.Kept(MemoryId.Mirror)) yield return Clarity("release.hall.with-her");
             if (kept == 0)
             {
-                yield return Clarity("And that's everything. Look at you. Nothing left to weigh you down.");
-                yield return Clarity("One step left. The release form, in the hall ahead.");
+                yield return Clarity("release.hall.everything");
+                yield return Clarity("release.hall.one-step");
             }
             else
             {
-                yield return Clarity("That's every file reviewed. One step left: the release form.");
-                yield return Clarity("You've kept " + (kept == 1 ? "one item" : kept + " items") + ". The form will let you fix that.");
+                yield return Clarity("release.hall.reviewed");
+                yield return Clarity("release.hall.kept-count", ("count", kept == 1 ? "one item" : kept + " items"));
             }
         }
 
@@ -547,12 +555,13 @@ namespace CleanInstall
             Audio.Sfx("gate_open", 0.9f);
             yield return Wait(1.2f);
             Hud.SetObjective("Walk into the future");
-            G.Narrator.Queue(Speakers.Clarity, "The gate is open. Go on.");
-            G.Narrator.Queue(Speakers.Clarity, "You'll fit right in.");
-            yield return Tween.Until(() => Player.transform.position.z > gateThreshold.position.z);
-            Player.SetControl(false, false);
+            ClarityQueue("release.clean.gate");
+            ClarityQueue("release.clean.fit");
+            // Nothing stops her at the gate. She walks on into the light, and it is the light that takes the screen.
+            yield return Tween.Until(() => Through(gateThreshold, 4f));
             Hud.SetObjective(null);
-            yield return G.Fader.FadeTo(Color.white, 1f, 2.6f);
+            yield return G.Fader.FadeTo(Color.white, 1f, 2.8f);
+            Player.SetControl(false, false);
             G.Narrator.Clear();
             Hud.SetVisible(false);
             Hud.Profile.Hide();
@@ -566,12 +575,19 @@ namespace CleanInstall
             yield return cards.Line("CLARITY SETUP", 16f, UI.C.TealDeep, FontKind.MonoBold, 0f, 1f, 0.5f, 10f);
             yield return cards.Line("Installation complete.", 64f, ink, FontKind.Sans, 22f, 1.4f, 1.4f);
             yield return cards.Line("Retained: 0 of 4", 22f, soft, FontKind.Mono, 26f, 1f, 0.9f);
+            // "Welcome to the future" is the sentence Womack's chapter ends on (p. 24), where it is an invitation. The
+            // fit is the one-size-fits-all answer Alaoui describes, with whiteness as the default setting (pp. 202, 204).
             yield return cards.Line("Welcome to the future, " + Story.Designation + ".", 30f, ink, FontKind.Sans, 46f, 1.3f, 1.5f);
             yield return cards.Line("You fit perfectly.", 30f, ink, FontKind.Sans, 8f, 1.3f, 3f);
             yield return cards.ClearLines(1.4f);
             yield return Tween.Wait(0.8f, true);
             // What is left of the first memory.
-            yield return cards.Line(Narrator.Format("“There. Now you look like [[yourself]].”"), 34f, soft, FontKind.SansItalic, 0f, 2f, 4f);
+            yield return cards.Line(Narrator.Format(IntakePuzzle.Remainder), 34f, soft, FontKind.SansItalic, 0f, 2f, 4f);
+            yield return cards.ClearLines(1.6f);
+            // The last sentence of Bell's "The Space Traders" (p. 354), turned toward her: there, twenty million
+            // people are stripped, lined up and led into the ships, leaving the New World the way their forebears came.
+            yield return cards.Line("She arrived in the future the way her people arrived in the New World:", 30f, soft, FontKind.SansItalic, 0f, 1.8f, 1.2f);
+            yield return cards.Line("stripped, counted, and carrying nothing.", 30f, ink, FontKind.SansItalic, 6f, 1.8f, 4f);
             yield return cards.ClearLines(1.6f);
             yield return Closing();
         }
@@ -584,7 +600,7 @@ namespace CleanInstall
             foreach (var l in releaseLights) if (l != null) StartCoroutine(Dim(l, 0.12f, 1.6f));
             G.Post.SetVignette(0.7f, 2f);
             G.Post.SetDark(0.8f, 1.8f);
-            if (air != null) air.FadeTint(new Color(0.5f, 0.53f, 0.6f), 1.8f);
+            if (air != null) air.FadeTint(DarkAir, 1.8f);
             yield return Player.ExitFocus(0.9f);
             G.Interactor.Locked = true;
             Player.SetControl(false, false);
@@ -603,22 +619,28 @@ namespace CleanInstall
             yield return Tween.Until(() => Near(exitEntrance, 1.6f));
             Hud.SetObjective(null);
             G.Post.SetDark(0f, 4f);   // out of the facility's dark and into the passage's own light
+            G.Post.SetVignette(0f, 5f);   // and the dark at the edges lets go as she walks toward the morning
             Audio.Music("mus_exit", 5f);
             Hud.Profile.Hide();
+            // One voice for each memory she kept, each from the reading that memory retells: the girl who went out as
+            // a space princess (Womack, pp. 5-6); the pot, and her name; Drexciya's James Stinson, who says the rest
+            // of the story is told once the storm is over, and the journey home on their map (Gaskins, pp. 71, 74);
+            // and what Red wanted in Us, both of them above ground (Musser, p. 25).
             var voices = new List<(Speaker, string)>();
-            if (State.Kept(MemoryId.Porch)) voices.Add((Speakers.Mama, "There. Now you look like yourself."));
+            if (State.Kept(MemoryId.Porch)) voices.Add((Speakers.Mama, "There she goes. My girl from outer space."));
             if (State.Kept(MemoryId.Home)) voices.Add((Speakers.Grandma, "Come taste this, " + Story.Name + "."));
-            if (State.Kept(MemoryId.Shore)) voices.Add((Speakers.Water, "Carry it. It was always yours."));
-            if (State.Kept(MemoryId.Mirror)) voices.Add((Speakers.Zora, "I'm right here. Keep walking."));
-            foreach (var v in voices)
-            {
-                yield return Wait(1.1f);
-                yield return Say(v.Item1, v.Item2);
-            }
-            yield return Tween.Until(() => Near(exitThreshold, 1.8f));
-            Player.SetControl(false, false);
+            if (State.Kept(MemoryId.Shore)) voices.Add((Speakers.Water, "When the storm is over, we tell the rest. Go on home."));
+            if (State.Kept(MemoryId.Mirror)) voices.Add((Speakers.Zora, "Both of us, up here. Keep walking."));
+            // The ones she kept go out with her. They do not hold her at the door: she can be in the light before
+            // they have finished, and they finish there.
+            bool spoken = voices.Count == 0;
+            if (!spoken) StartCoroutine(Voices(voices, () => spoken = true));
+
+            // The passage has no end wall, only morning, and room to keep walking into it.
+            yield return Tween.Until(() => spoken && Through(exitThreshold, 4f));
             Color dawn = UI.Hex("FFF1DC");
-            yield return G.Fader.FadeTo(dawn, 1f, 3.2f);
+            yield return G.Fader.FadeTo(dawn, 1f, 3.2f);   // still walking
+            Player.SetControl(false, false);
             G.Narrator.Clear();
             Hud.SetVisible(false);
 
@@ -627,27 +649,55 @@ namespace CleanInstall
             cards.ShowInstant(dawn);
             G.Fader.Set(dawn, 0f);
             yield return Tween.Wait(1.4f, true);
+            // The offer is the Trade in Bell's "The Space Traders": a golden future for the country, on the condition
+            // that its Black citizens are handed over with nothing (pp. 326-354). Her answer turns the Reverend
+            // Jasper's (p. 341): his people were carried here and he will only leave carried; she leaves walking. What
+            // she brings is what the narrator of Howze's "Bludgeon" hopes to be allowed to take home, his memories
+            // (p. 45), and a future tied to the past without being held down by it (Nelson, p. 8).
             yield return cards.Line("They offered me the future on one condition:", 36f, soft, FontKind.SansItalic, 0f, 1.6f, 1.6f);
             yield return cards.Line("arrive empty.", 36f, soft, FontKind.SansItalic, 6f, 1.6f, 2.4f);
-            yield return cards.Line("I am going anyway.", 52f, ink, FontKind.Sans, 54f, 1.8f, 2.2f);
+            yield return cards.Line("I am going anyway. On my own feet.", 52f, ink, FontKind.Sans, 54f, 1.8f, 2.2f);
             int kept = State.KeptCount;
             yield return cards.Line(kept == GameState.MemoryCount ? "I am bringing everyone." : "I am bringing everyone I could carry.", 52f, ink, FontKind.Sans, 10f, 1.8f, 3.4f);
             yield return cards.ClearLines(1.6f);
 
             // What she carries out, in her own words.
             var carried = new List<string>();
-            if (State.Kept(MemoryId.Porch)) carried.Add("my mother's hands");
+            if (State.Kept(MemoryId.Porch)) carried.Add("the space princess");
             if (State.Kept(MemoryId.Home)) carried.Add("the kitchen");
-            if (State.Kept(MemoryId.Shore)) carried.Add("the water");
-            if (State.Kept(MemoryId.Mirror)) carried.Add("myself");
+            if (State.Kept(MemoryId.Shore)) carried.Add("the country underwater");
+            if (State.Kept(MemoryId.Mirror)) carried.Add("my shadow");
             yield return cards.Line("INSTALLATION FAILED", 16f, UI.Hex("B5522D"), FontKind.MonoBold, 0f, 1f, 0.6f, 10f);
             yield return cards.Line("Retained: " + kept + " of 4", 26f, ink, FontKind.Mono, 22f, 1f, 0.8f);
             yield return cards.Line(string.Join("  ·  ", carried), 30f, soft, FontKind.SansItalic, 16f, 1.4f, 1.2f);
+            // PaPa LaBas, on finding the Text destroyed: they will make their own (Reed, in Nelson, p. 7).
             if (kept < GameState.MemoryCount)
-                yield return cards.Line("What they took, I am going back for.", 26f, soft, FontKind.SansItalic, 30f, 1.4f, 1.2f);
+                yield return cards.Line("What they erased, I will write again.", 26f, soft, FontKind.SansItalic, 30f, 1.4f, 1.2f);
             yield return cards.Line("Release eligibility: " + State.Standing + "%  —  " + GameState.StandingLabel(State.Standing), 20f, UI.Hex("B5522D"), FontKind.Mono, 34f, 1f, 4f);
             yield return cards.ClearLines(1.6f);
             yield return Closing();
+        }
+
+        IEnumerator Voices(List<(Speaker, string)> lines, System.Action done)
+        {
+            foreach (var v in lines)
+            {
+                yield return Wait(0.8f);
+                yield return Say(v.Item1, v.Item2);
+            }
+            done();
+        }
+
+        /// <summary>
+        /// True once she has gone through an opening and <paramref name="depth"/> metres on from it, in any
+        /// direction. The opening is a point in the middle of it, facing the way through.
+        /// </summary>
+        bool Through(Transform opening, float depth)
+        {
+            if (opening == null || Player == null) return false;
+            Vector3 p = opening.InverseTransformPoint(Player.transform.position);
+            p.y = 0f;
+            return p.z > 0f && p.sqrMagnitude > depth * depth;
         }
 
         static IEnumerator Dim(Light l, float factor, float seconds)

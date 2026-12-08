@@ -474,8 +474,11 @@ namespace CleanInstall.Build
             return a;
         }
 
-        /// <summary>A box in which the air is different. Starts from the scene's own settings; <paramref name="change"/> alters the copy.</summary>
-        public static AtmosphereZone AirZone(Transform parent, string name, Vector3 center, Vector3 size, float blend, AtmosphereSettings from, Action<AtmosphereSettings> change)
+        /// <summary>
+        /// A box in which the air is different. Starts from the scene's own settings; <paramref name="change"/> alters the copy.
+        /// Where it overlaps another zone, the one with the higher <paramref name="order"/> has the final say.
+        /// </summary>
+        public static AtmosphereZone AirZone(Transform parent, string name, Vector3 center, Vector3 size, float blend, AtmosphereSettings from, Action<AtmosphereSettings> change, int order = 0)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -483,6 +486,7 @@ namespace CleanInstall.Build
             var z = go.AddComponent<AtmosphereZone>();
             z.size = size;
             z.blend = blend;
+            z.order = order;
             z.settings.CopyFrom(from);
             change(z.settings);
             return z;

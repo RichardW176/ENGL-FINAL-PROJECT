@@ -24,31 +24,38 @@ namespace CleanInstall
             public float seconds;        // time before the tide returns
         }
 
+        // The four lines retell the Drexciya myth as Nettrice Gaskins sets it out ("Deep Sea Dwellers", Shima 10.2),
+        // in the voice of the ones it is about. The wording is the game's own. Only the first line is about what was
+        // done to them; the other three are about what they made of it. The substitutes are the facility's version.
         static readonly LineData[] Lines =
         {
+            // Pregnant African women thrown from slave ships in the Middle Passage (pp. 68-69).
             new LineData
             {
-                text = "We were carried here in chains across the water.",
-                keys = new[] { "carried", "chains" }, substitutes = new[] { "welcomed", "comfort" }, decoys = new[] { "invited" },
-                whisper = "Yes.", seconds = 30f,
+                text = "Our mothers were thrown from the slave ships.",
+                keys = new[] { "thrown", "slave" }, substitutes = new[] { "lost", "trade" }, decoys = new[] { "saved" },
+                whisper = "Yes. Say it the way it happened.", seconds = 30f,
             },
+            // Their unborn children had learned to breathe underwater in the womb (p. 69). "Water is life" (p. 73).
             new LineData
             {
-                text = "The ones thrown from the ships did not drown.",
-                keys = new[] { "thrown", "drown" }, substitutes = new[] { "missing", "suffer" }, decoys = new[] { "arrive", "lost" },
-                whisper = "Say it again.", seconds = 27f,
+                text = "In the womb we learned to breathe the water.",
+                keys = new[] { "womb", "breathe" }, substitutes = new[] { "dark", "fear" }, decoys = new[] { "sleep", "cross" },
+                whisper = "Water is life. It was ours first.", seconds = 27f,
             },
+            // An underwater country. Atlantis ends by going under; Drexciya begins there, and was never lost (p. 69).
             new LineData
             {
-                text = "They learned to breathe. Their nation is under the waves.",
-                keys = new[] { "breathe", "nation" }, substitutes = new[] { "sleep", "silence" }, decoys = new[] { "obey", "story" },
+                text = "We built a country on the ocean floor. It was never lost.",
+                keys = new[] { "country", "lost" }, substitutes = new[] { "story", "real" }, decoys = new[] { "grave", "found" },
                 whisper = "We built it for you, too.", seconds = 25f,
             },
+            // The map in the notes to The Quest: four stages, the last of them the journey home, dated "Future" (pp. 70-71).
             new LineData
             {
-                text = "The water remembers what the record erased.",
-                keys = new[] { "remembers", "erased" }, substitutes = new[] { "forgets", "improved" }, decoys = new[] { "forgives", "corrected", "allowed" },
-                whisper = "We remember.", seconds = 23f,
+                text = "Our map ends with a journey home. Its date is the future.",
+                keys = new[] { "home", "future" }, substitutes = new[] { "nowhere", "past" }, decoys = new[] { "back", "unknown", "soon" },
+                whisper = "You are already on the way.", seconds = 23f,
             },
         };
 
@@ -81,9 +88,8 @@ namespace CleanInstall
         static readonly Color ShellInk = new Color(0.16f, 0.11f, 0.08f, 0.96f);
         static readonly Color Shell = new Color(0.94f, 0.9f, 0.82f, 0.96f);
 
-        [Tooltip("The foam sheet that sweeps over the writing. A child of this object, lying in its XY plane.")]
-        public Transform foam;
-        public Renderer foamRenderer;
+        [Tooltip("World Z of the line where the sea rests against the sand. The tide that takes the words runs up the beach from here.")]
+        public float waterlineZ = 7f;
         [Tooltip("Metres per canvas unit.")]
         public float unit = 0.002f;
         [Tooltip("Optional: the faint scrawl visible on the sand before the puzzle starts.")]
@@ -93,26 +99,26 @@ namespace CleanInstall
         public int Total => Lines.Length;
         public System.Action<int, bool> onLineResolved;   // (index, held)
 
-        static readonly int OpacityId = Shader.PropertyToID("_Opacity");
+        static readonly int TideId = Shader.PropertyToID("_CITide"), TideWetId = Shader.PropertyToID("_CITideWet");
 
         RectTransform root, sentenceArea, bankArea, historyArea;
         CanvasGroup rootGroup, workGroup;
-        Image wetSand, tideFill;
+        Image tideFill;
         TextMeshProUGUI header, tideLabel;
         readonly List<Token> tokens = new List<Token>();
         readonly List<WordTile> tiles = new List<WordTile>();
         readonly List<TextMeshProUGUI> history = new List<TextMeshProUGUI>();
-        MaterialPropertyBlock block;
         LineData line;
         bool filling, devResolve, devHold;
         float timeLeft, tickTimer;
+        float wetReach, wetness;
+        Coroutine drying;
 
         Game G => Game.I;
 
         public IEnumerator Play()
         {
             Build();
-            SetFoam(1.7f, 0f);
             yield return Tween.Fade(rootGroup, 1f, 0.8f);
             for (int i = 0; i < Lines.Length; i++)
             {
@@ -127,7 +133,6 @@ namespace CleanInstall
         // ------------------------------------------------------------------ build
         void Build()
         {
-            block = new MaterialPropertyBlock();
             if (teaser != null) teaser.SetActive(false);
             var go = new GameObject("Sand Writing", typeof(RectTransform)) { layer = 0 };
             go.transform.SetParent(transform, false);
@@ -142,9 +147,6 @@ namespace CleanInstall
             go.AddComponent<GraphicRaycaster>();
             rootGroup = root.Group();
             rootGroup.alpha = 0f;
-
-            wetSand = UI.Img(root, "Wet Sand", new Color(0.09f, 0.06f, 0.04f, 0f), Sprites.Shadow(60, 60));
-            wetSand.RT().Fill(-120f, -120f, -120f, -120f);
 
             header = UI.Micro(root, "Header", "", Carved.A(0.7f), 26f);
             header.RT().Pin(0f, 1f, 0f, 1f, 20f, -6f, 600f, 34f);
@@ -190,6 +192,9 @@ namespace CleanInstall
 
             // A wave comes in and takes the words that matter.
             yield return Wave(erase: true);
+            // In the myth going under is where the country begins, not where it ends (Gaskins, p. 69): what is washed
+            // off the sand is kept below, and the shells bring it back.
+            if (index == 0) G.Narrator.Queue(Speakers.Water, "What gets washed off the sand, we keep below. Take your words back.");
 
             // What the tide left behind.
             foreach (var w in tiles)
@@ -272,7 +277,7 @@ namespace CleanInstall
                     StartCoroutine(Tween.Run(0.5f, k => tok.label.alpha = k));
                 }
                 G.Audio.Sfx("line_lost", 0.9f);
-                G.Narrator.Queue(Speakers.Clarity, index == 0 ? "Corrected. That reads much better." : index == 1 ? "There. Much kinder." : "Corrected.");
+                G.Narrator.Queue(Speakers.Clarity, ClarityScript.Line(index == 0 ? "shore.corrected.first" : index == 1 ? "shore.corrected.second" : "shore.corrected.later"));
                 onLineResolved?.Invoke(index, false);
                 yield return Tween.Wait(2.6f);
             }
@@ -546,52 +551,67 @@ namespace CleanInstall
         }
 
         // ------------------------------------------------------------------ the wave
-        /// <summary>Places the foam sheet. front is in metres along the board's Y axis (positive is toward the sea).</summary>
-        void SetFoam(float front, float opacity)
+        /// <summary>
+        /// Sends the sea up the beach. run is how far its edge stands above where it rests, in metres; foam is how
+        /// white it runs. The water and the sand both read these (Water.shader and Surface.shader), and the sand
+        /// stays soaked as far up as the water reached.
+        /// </summary>
+        void SetTide(float run, float foam)
         {
-            if (foam == null) return;
-            float length = foam.localScale.y;
-            foam.localPosition = new Vector3(0f, front + length * 0.5f, -0.03f);
-            if (foamRenderer != null)
+            if (run > 0f)
             {
-                foamRenderer.GetPropertyBlock(block);
-                block.SetFloat(OpacityId, opacity);
-                foamRenderer.SetPropertyBlock(block);
-                foamRenderer.enabled = opacity > 0.01f;
+                wetReach = Mathf.Max(wetReach, run * 1.1f + 0.25f);   // (the front comes in lobes, up to a tenth further than the run)
+                wetness = Mathf.Max(wetness, Mathf.Clamp01(run / 0.6f));
             }
+            Shader.SetGlobalVector(TideId, new Vector4(run, foam, 0f, 0f));
+            Shader.SetGlobalVector(TideWetId, new Vector4(wetReach, wetness, 0f, 0f));
+        }
+
+        void OnDisable()
+        {
+            // These are set for every material at once, so leave the sea where it rests for whoever comes next.
+            Shader.SetGlobalVector(TideId, Vector4.zero);
+            Shader.SetGlobalVector(TideWetId, Vector4.zero);
         }
 
         IEnumerator Wave(bool erase)
         {
             G.Audio.Sfx("wave_wash", 1f);
-            float half = CanvasHeight * 0.5f * unit;
-            float farY = half + 0.75f, nearY = -half - 0.45f;
-            // rush in
-            yield return Tween.Run(1.5f, k =>
+            // The board lies on the slope with its Y axis running down toward the sea. The water has to come
+            // far enough to cover everything written on it, and a little past its near edge.
+            float towardSea = transform.up.z;
+            float nearEdge = transform.position.z - (CanvasHeight * 0.5f * unit + 0.6f) * towardSea;
+            float reach = waterlineZ - nearEdge;
+            if (drying != null) StopCoroutine(drying);
+            if (wetness < 0.05f) wetReach = 0f;
+
+            // The sea runs up the sand, slowing as it climbs.
+            yield return Tween.Run(1.7f, k =>
             {
-                float front = Mathf.Lerp(farY, nearY, k);
-                SetFoam(front, Mathf.Min(1f, k * 6f));
-                wetSand.color = new Color(0.09f, 0.06f, 0.04f, 0.5f * k);
+                SetTide(reach * k, 1f);
                 if (!erase) return;
-                float frontUnits = front / unit;
+                // A word is taken once the water is well over it, so that it is simply gone when the sea draws back.
+                float edge = (waterlineZ - reach * k - transform.position.z) / towardSea / unit;   // the water's edge, in canvas units
                 foreach (var t in tokens)
                 {
                     float y = sentenceArea.anchoredPosition.y + t.y;
-                    if (t.gap >= 0 && !t.erased && frontUnits < y + 20f)
+                    if (t.gap >= 0 && !t.erased && edge < y - 110f)
                     {
                         var tok = t;
                         StartCoroutine(Erase(tok));
                     }
                 }
             }, Ease.OutQuad);
-            yield return Tween.Wait(0.35f);
-            // draw back
-            yield return Tween.Run(2.3f, k =>
+            yield return Tween.Wait(0.4f);
+            // It slides back down, its foam thinning as it goes.
+            yield return Tween.Run(2.6f, k => SetTide(reach * (1f - k), 1f - 0.7f * k), Ease.InOutCubic);
+            SetTide(0f, 0f);
+            // What it covered dries slowly.
+            drying = StartCoroutine(Tween.Run(10f, k =>
             {
-                SetFoam(Mathf.Lerp(nearY, farY + 0.4f, k), 1f - k * k);
-            }, Ease.InOutCubic);
-            SetFoam(farY + 0.4f, 0f);
-            StartCoroutine(Tween.Run(9f, k => wetSand.color = new Color(0.09f, 0.06f, 0.04f, 0.5f * (1f - k))));
+                wetness = 1f - k;
+                SetTide(0f, 0f);
+            }));
         }
 
         IEnumerator Erase(Token t)

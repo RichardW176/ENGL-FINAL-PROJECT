@@ -73,13 +73,13 @@ namespace CleanInstall
             bool anything = AliveCount > 0;
             if (anything)
             {
-                Say("Here is everything you kept.");
-                Say("Uncheck each one and your eligibility returns. The minimum for release is one hundred percent.");
+                Say("release.form.everything");
+                Say("release.form.uncheck");
                 systemRoutine = StartCoroutine(SystemLoop());
             }
             else
             {
-                Say("Nothing left to review. Whenever you're ready.");
+                Say("release.form.nothing");
             }
 
             while (!finished) yield return null;
@@ -219,13 +219,15 @@ namespace CleanInstall
         }
 
         // ------------------------------------------------------------------ speaking
-        void Say(string text) => G.Narrator.Queue(Speakers.Clarity, text);
+        /// <summary>Clarity says a line from her script (<see cref="ClarityScript"/>).</summary>
+        void Say(string line) => G.Narrator.Queue(Speakers.Clarity, ClarityScript.Line(line));
 
-        /// <summary>A reactive remark: replaces whatever Clarity was saying, but not too often.</summary>
-        void React(string text, bool force = false)
+        /// <summary>A reactive remark from her script: replaces whatever Clarity was saying, but not too often.</summary>
+        void React(string line, bool force = false)
         {
             if (!force && lineCooldown > 0f) return;
             lineCooldown = 2.6f;
+            string text = ClarityScript.Line(line);
             G.Narrator.Clear();
             G.Narrator.Queue(Speakers.Clarity, Refusal > 0.62f ? UIFx.Scramble(text, (Refusal - 0.55f) * 0.5f, rechecks * 31 + 7) : text);
         }
@@ -241,8 +243,7 @@ namespace CleanInstall
             {
                 row.Set(false, false);
                 G.Audio.Ui("ui_toggle", 1f, 0.9f);
-                string[] lines = { "Thank you.", "Lighter already.", "Almost there.", "That's the spirit." };
-                React(lines[Mathf.Min(thanks, lines.Length - 1)], true);
+                React(ClarityScript.Step("release.thanks.", thanks), true);
                 thanks++;
             }
             else
@@ -251,7 +252,7 @@ namespace CleanInstall
                 row.Set(true, false);
                 G.Audio.Ui("ui_toggle", 1f, 1.14f);
                 if (wasClarity) Defend(RecheckGain);
-                else React("Of course. Take your time.");
+                else React("release.recheck.of-course");
             }
             Paint(false);
         }
@@ -262,21 +263,8 @@ namespace CleanInstall
             Refusal = Mathf.Clamp01(Refusal + gain);
             G.Fx.Burst(Mathf.Lerp(0.25f, 0.8f, Refusal), 0.3f, Refusal > 0.2f);
             if (Refusal > 0.3f) StartCoroutine(UIFx.Shake(panel, Mathf.Lerp(4f, 16f, Refusal), 0.25f));
-            string[] lines =
-            {
-                "Oh. You put it back.",
-                "It's only weight.",
-                "You don't need that where you're going.",
-                "I'm trying to give you a future.",
-                "Everyone else let go.",
-                "Why would you want to carry that?",
-                "Please. It is so much easier to be new.",
-                "I can't release you like this.",
-                "You are not compatible with the future.",
-                "Stop. Stop putting it back.",
-                "Please.",
-            };
-            React(lines[Mathf.Min(rechecks - 1, lines.Length - 1)], true);
+            // What she says to this is a run of lines in her script, taken in order; after the last she only repeats it.
+            React(ClarityScript.Step("release.defend.", rechecks - 1), true);
             if (Refusal >= 1f)
             {
                 Outcome = ReleaseOutcome.Refused;
@@ -291,7 +279,7 @@ namespace CleanInstall
             row.Delete();
             G.Audio.Ui("fragment_delete", 0.9f);
             G.Fx.Burst(0.35f, 0.25f, false);
-            React(AliveCount > 0 ? "There. One less thing to carry." : "There. All gone.", true);
+            React(AliveCount > 0 ? "release.form.one-less" : "release.form.all-gone", true);
             Paint(false);
         }
 
@@ -304,12 +292,12 @@ namespace CleanInstall
             if (CheckedCount > 0)
             {
                 yield return Tween.Wait(1.2f);
-                if (CheckedCount == AliveCount) React("Take your time.", true);
+                if (CheckedCount == AliveCount) React("release.form.take-your-time", true);
                 yield return Tween.Wait(4.5f);
             }
             if (CheckedCount > 0)
             {
-                React("Here — let me help.", true);
+                React("release.form.help", true);
                 fightStarted = true;
                 yield return Tween.Fade(cursorGroup, 1f, 0.5f);
             }
@@ -455,7 +443,7 @@ namespace CleanInstall
             else if (target.Alive && target.Checked)
             {
                 target.Set(false, true, Mathf.Lerp(7f, 4.5f, Refusal));
-                React("Thank you. I'll take it from here.", true);
+                React("release.form.take-it", true);
             }
             Paint(false);
             SelectDefault();
@@ -498,7 +486,7 @@ namespace CleanInstall
             if (eligible && !eligibleAnnounced)
             {
                 eligibleAnnounced = true;
-                if (AliveCount > 0 || Refusal > 0f || rows.Exists(r => r.WasKept)) React("There. One hundred percent. Hold the button and we're done.", true);
+                if (AliveCount > 0 || Refusal > 0f || rows.Exists(r => r.WasKept)) React("release.form.hundred", true);
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(completeButton.gameObject);
             }
             if (!eligible) eligibleAnnounced = false;
@@ -634,8 +622,8 @@ namespace CleanInstall
             G.Fx.SetContinuous(0.25f);
             yield return Tween.Wait(1.8f, true);
             G.Narrator.Queue(Speakers.Clarity, G.State.nameKnown
-                ? "There is no ‘" + Story.Name + "’ in my records. There is no—"
-                : "There is no one registered to keep them. There is no—", 2.4f);
+                ? ClarityScript.Line("release.crash.no-name", ("name", Story.Name))
+                : ClarityScript.Line("release.crash.no-one"), 2.4f);
             yield return Tween.Wait(3.6f, true);
             G.Narrator.Clear();
             G.Audio.Ui("glitch_2", 0.8f, 0.7f);

@@ -48,7 +48,10 @@ namespace CleanInstall
 
         // ------------------------------------------------------------------ script helpers
         protected IEnumerator Say(Speaker speaker, string text, float hold = -1f) => G.Narrator.Say(speaker, text, hold);
-        protected IEnumerator Clarity(string text, float hold = -1f) => G.Narrator.Say(Speakers.Clarity, text, hold);
+        /// <summary>Clarity says a line from her script (<see cref="ClarityScript"/>), and the level waits for it.</summary>
+        protected IEnumerator Clarity(string line, params (string key, string value)[] fill) => G.Narrator.Say(Speakers.Clarity, ClarityScript.Line(line, fill));
+        /// <summary>Clarity says a line from her script while the level carries on.</summary>
+        protected void ClarityQueue(string line) => G.Narrator.Queue(Speakers.Clarity, ClarityScript.Line(line));
         protected void Queue(Speaker speaker, string text) => G.Narrator.Queue(speaker, text);
         protected static IEnumerator Wait(float seconds) => Tween.Wait(seconds);
 

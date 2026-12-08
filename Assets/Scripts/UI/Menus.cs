@@ -437,9 +437,17 @@ namespace CleanInstall
                 "<color=" + teal + "><size=15><cspace=3>A GAME BY</cspace></size></color>\n" +
                 "Richard Wang\n\n" +
                 "<color=" + teal + "><size=15><cspace=3>IN CONVERSATION WITH</cspace></size></color>\n" +
-                "<color=" + mute + ">Derrick Bell, “The Space Traders”  ·  Janelle Monáe, <i>Dirty Computer</i>\n" +
-                "Victor LaValle, “Up from Slavery”  ·  Drexciya, and Gaskins on Drexciya\n" +
-                "Alondra Nelson  ·  Ytasha Womack  ·  Alexander Weheliye  ·  Jordan Peele, <i>Us</i>\n" +
+                // First the works the memories and endings retell, then the papers the facility is built from, then the
+                // rest of the proposal's reading, which shaped the idea but is not quoted from.
+                // Reed and Sharpe are met through Nelson and Musser, who quote them. The Musser chapter as supplied carries
+                // no first name; it is the author of Sensational Flesh and Sensual Excess, which the chapter mentions.
+                "<color=" + mute + ">Derrick Bell, “The Space Traders”  ·  Thaddeus Howze, “Bludgeon”\n" +
+                "Ytasha Womack, <i>Afrofuturism</i>  ·  Alondra Nelson, “Future Texts”\n" +
+                "Ishmael Reed, <i>Mumbo Jumbo</i>  ·  Drexciya, and Nettrice Gaskins on Drexciya\n" +
+                "Jordan Peele, <i>Us</i>, and Amber Jamilla Musser on <i>Us</i>  ·  Christina Sharpe\n" +
+                "Sigmund Freud, “The Uncanny”  ·  Alexander Weheliye, “Feenin”\n" +
+                "Rochelle Spencer, <i>AfroSurrealism</i>  ·  F. Z. Chrifi Alaoui on “Striking Vipers”\n" +
+                "Janelle Monáe, <i>Dirty Computer</i>  ·  Victor LaValle, “Up from Slavery”\n" +
                 "Tanner Higgin, “Blackless Fantasy”\n" +
                 "Chen, Kemper, Harpstead, Higashi and Uchidiuno, “Designing Black Children in Video Games”</color>\n\n" +
                 "<color=" + teal + "><size=15><cspace=3>MADE WITH</cspace></size></color>\n" +

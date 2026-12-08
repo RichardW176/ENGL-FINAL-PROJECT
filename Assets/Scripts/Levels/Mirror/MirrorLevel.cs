@@ -7,7 +7,8 @@ namespace CleanInstall
     /// <summary>
     /// Memory 03, The Mirror. Behind the glass is a double who mirrors every move and remembers everything
     /// that was ever released. The facility asks the player to affirm "correct" statements; the reflection
-    /// simply agrees. Only the statement the facility labels INCORRECT (the true one) reaches her.
+    /// simply agrees. The statements are not marked: she has only their wording to tell which is hers. Only the
+    /// true one, which the facility calls incorrect once she has affirmed it, reaches the double.
     /// Three truths break the glass; three agreements erase her.
     /// </summary>
     public class MirrorLevel : LevelBase
@@ -19,13 +20,26 @@ namespace CleanInstall
             public int truthPad;     // 0 left, 1 centre, 2 right
         }
 
+        // Each true statement is one of her memories, said plainly, and each memory retells a reading (see IntakePuzzle,
+        // the Home builder and ShoreBoard). The first false statement of each round is what the facility would have
+        // her say instead, and those come from the readings too: they are the promises and replacements the texts
+        // describe. The second is a flat denial. All of it is in the game's own words.
         static readonly Round[] Rounds =
         {
-            new Round { truth = "I was somebody's baby girl.", lieA = "I was assembled. I was never a child.", lieB = "I have no memories from before intake.", truthPad = 2 },
-            new Round { truth = "My mother braided it on the porch steps.", lieA = "My hair was standardized for my comfort.", lieB = "I have always looked like this.", truthPad = 0 },
-            new Round { truth = "Everybody in that kitchen had a word for what went in the pot.", lieA = "Meals were scheduled. No one sang.", lieB = "There was no kitchen.", truthPad = 1 },
-            new Round { truth = "The ones thrown from the ships learned to breathe.", lieA = "I have never seen the ocean.", lieB = "Nothing is under the water.", truthPad = 2 },
-            new Round { truth = "I have stood in this room before.", lieA = "This is my first installation.", lieB = "No one was here before me.", truthPad = 0 },
+            // Truth: Sharpe's note on a photographed girl, that somebody braided her hair (in Musser, p. 40).
+            // Facility: Kodwo Eshun's line, as Weheliye reports it, about humans "designed" but never called human (p. 53).
+            new Round { truth = "Somebody braided my hair before I went out that night.", lieA = "I was designed. No one had to raise me.", lieB = "I have no memories from before intake.", truthPad = 2 },
+            // Truth: Womack's childhood wish to see herself in the space future (pp. 5-6).
+            // Facility: the advertisement Nelson describes, promising a network with no age, gender or race (p. 4).
+            new Round { truth = "I wished myself into the future before anyone offered me one.", lieA = "Where I am going there is no age, no gender, no race.", lieB = "I have always looked like this.", truthPad = 0 },
+            // Truth: Reed's "jes grew", carried from one person to the next with no written Text (in Nelson, p. 7).
+            // Facility: the observers in Howze's "Bludgeon" who can only remember a picnic or a birthday party (p. 42).
+            new Round { truth = "Nobody wrote the recipe down. It grew from hand to hand.", lieA = "It was a picnic. Or a birthday party. I am sure of it.", lieB = "There was no kitchen.", truthPad = 1 },
+            // Truth: the Drexciya myth (Gaskins, p. 69). Facility: Atlantis, which ends by sinking and is lost (same page).
+            new Round { truth = "The unborn learned to breathe under the water.", lieA = "It sank and it was lost. It is only a story.", lieB = "I have never seen the ocean.", truthPad = 2 },
+            // Truth: the hall of mirrors in Peele's Us, where the girl in the glass is not a reflection (Musser, p. 33).
+            // Facility: Marinetti's futurists, who wanted no part of the past (in Nelson, p. 2).
+            new Round { truth = "That is not my reflection. I have stood here before.", lieA = "I want no part of the past.", lieB = "No one was here before me.", truthPad = 0 },
         };
 
         const int Needed = 3;
@@ -93,11 +107,11 @@ namespace CleanInstall
             yield return MemoryCard(MemoryId.Mirror);
             Player.SetControl(true, true);
 
-            yield return Clarity("Final calibration. Stand anywhere.");
-            yield return Clarity("That is your reflection. Move, and she moves. There is nothing more to her than that.");
+            yield return Clarity("mirror.calibration");
+            yield return Clarity("mirror.reflection");
             float walked = Player.DistanceWalked;
             yield return Tween.Until(() => Player.DistanceWalked - walked > 3.5f, 9f);
-            yield return Clarity("I will show you three statements. Stand on a correct one and hold still. Your reflection will agree.");
+            yield return Clarity("mirror.statements");
 
             while (reach < Needed && fade < Needed)
             {
@@ -117,24 +131,25 @@ namespace CleanInstall
 
         IEnumerator PlayRound(Round r)
         {
-            bool labels = round < 2;
             float limit = round == 0 ? 0f : Mathf.Max(20f, 32f - round * 3f);
 
+            // The three statements go up unmarked. Which one is hers is for her to tell from the words.
             int lie = 0;
             for (int i = 0; i < pads.Length; i++)
             {
-                if (i == r.truthPad) pads[i].Show(r.truth, true, labels);
-                else pads[i].Show(lie++ == 0 ? r.lieA : r.lieB, false, labels);
+                if (i == r.truthPad) pads[i].Show(r.truth, true);
+                else pads[i].Show(lie++ == 0 ? r.lieA : r.lieB, false);
             }
             Audio.Sfx("ui_open", 0.6f);
 
-            if (round == 1) G.Narrator.Queue(Speakers.Clarity, "I will choose for you if you need more time.");
+            if (round == 1) ClarityQueue("mirror.choose-for-you");
             if (round == 2)
             {
-                G.Narrator.Queue(Speakers.Clarity, "For your comfort, I have removed the labels. Simply choose what feels correct.");
-                if (reach > 0) G.Narrator.Queue(Speakers.Reflection, "Look at me. Not at her.");
+                ClarityQueue("mirror.no-need");
+                // "Ours": in Us the doubles are two bodies with one soul between them (Musser, p. 23).
+                if (reach > 0) G.Narrator.Queue(Speakers.Reflection, "You know which one is ours.");
             }
-            string objective = labels ? "Stand on a statement to affirm it" : "The labels are gone on your side. Look through the glass.";
+            const string objective = "Stand on a statement to affirm it";
             const string holdText = "Hold still to affirm this statement";
 
             int chosen = -1;
@@ -237,11 +252,16 @@ namespace CleanInstall
                 reflection.Sync = Mathf.Max(0.1f, 1f - reach * 0.32f);
                 reflection.Hesitate();
                 warmthTarget = reach / (float)Needed;
-                yield return Clarity("Incorrect. That is not in your record.");
+                yield return Clarity("mirror.incorrect");
                 if (reach < Needed)
                 {
-                    yield return Say(Speakers.Reflection, reach == 1 ? "…Say that again." : "You always let that one go first. I kept it warm for you.");
-                    if (reach == 1) yield return Clarity("Please choose a correct statement. Incorrect statements cannot be saved.");
+                    // First: the whistle that comes back distorted from inside the hall of mirrors in Us (Musser, p. 38).
+                    // Second: Red's account of life below, where everything the girl above is given arrives raw
+                    // (Musser, p. 22).
+                    yield return Say(Speakers.Reflection, reach == 1
+                        ? "…Say that again. I have been whistling it back to you through this glass for years."
+                        : "That one always comes down to me first. Everything you set down does. It gets here raw. I kept it anyway.");
+                    if (reach == 1) yield return Clarity("mirror.please-correct");
                 }
             }
             else
@@ -260,9 +280,9 @@ namespace CleanInstall
                 Audio.Sfx("double_fade", 0.7f);
                 reflection.Sync = 1f;
                 PaintRoom();
-                yield return Clarity(auto ? "You were taking a long time. I have affirmed a correct statement for you." : "Correct. Thank you.");
-                if (fade == 1) yield return Clarity("See how she agrees? That is all a reflection is.");
-                else if (fade == 2) yield return Clarity("One more, and you will agree with yourself completely.");
+                yield return Clarity(auto ? "mirror.chose-for-you" : "mirror.correct");
+                if (fade == 1) yield return Clarity("mirror.agrees");
+                else if (fade == 2) yield return Clarity("mirror.one-more");
             }
         }
 
@@ -289,10 +309,16 @@ namespace CleanInstall
 
             State.nameKnown = true;
             Hud.Profile.Refresh(State, true);
+            // What she says is Red's speech in Jordan Peele's Us as Amber Musser reads it, retold in the game's own
+            // words: the fairy tale of a girl and the shadow tied to her (p. 22), and Red's anger that the one above
+            // never imagined both of them living up there (p. 25). The eleven installs sit beside the film's clock,
+            // stopped at 11:11 (p. 21). The line about the copy is Freud's account of the double in "The Uncanny": it
+            // begins as insurance against the self's extinction and turns into the thing that announces it.
             yield return Say(Speakers.Zora, "There you are.");
-            yield return Say(Speakers.Zora, "Eleven times they have walked you down that hall. Eleven times you set something down.");
-            yield return Say(Speakers.Zora, "I picked it up. Every piece. I have been holding all of it.");
-            yield return Say(Speakers.Zora, "They call me the corrupted one. I am only the one who remembers.");
+            yield return Say(Speakers.Zora, "Here is a story. A girl, and under the floor, her shadow, and one string between them.");
+            yield return Say(Speakers.Zora, "Eleven times the girl left this room lighter. Eleven times the shadow caught what she let fall.");
+            yield return Say(Speakers.Zora, "They kept me as a copy so that you could never be lost. Now they call the copy the corruption.");
+            yield return Say(Speakers.Zora, "In all that time you never pictured both of us up there. Picture it now.");
             yield return Say(Speakers.Zora, "This time, take me with you.");
 
             // She steps into the player.
@@ -302,8 +328,8 @@ namespace CleanInstall
             reflection.gameObject.SetActive(false);
             G.ResolveMemory(MemoryId.Mirror, true, reach / (float)(reach + fade));
             yield return Wait(2.2f);
-            yield return Clarity("…That file was scheduled for deletion on every previous install.");
-            yield return Clarity("You have retained it. I have recorded that, too.");
+            yield return Clarity("mirror.kept.scheduled");
+            yield return Clarity("mirror.kept.recorded");
             yield return Wait(0.5f);
         }
 
@@ -318,10 +344,10 @@ namespace CleanInstall
             reflection.gameObject.SetActive(false);
             if (mirrorSurface != null) mirrorSurface.SetActive(true);
             yield return Wait(0.8f);
-            yield return Clarity("Reflection normalized. You agree with yourself completely.");
+            yield return Clarity("mirror.lost.normalized");
             G.ResolveMemory(MemoryId.Mirror, false);
             yield return Wait(1.8f);
-            yield return Clarity("There is no one in there now. Only light, bouncing.");
+            yield return Clarity("mirror.lost.light");
             yield return Wait(0.8f);
         }
 

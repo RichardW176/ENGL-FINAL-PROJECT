@@ -14,6 +14,8 @@ namespace CleanInstall
         public float near = 2.4f;
         [Tooltip("Invisible beyond this distance.")]
         public float far = 4.2f;
+        [Tooltip("Turn to face the player. Off for labels that stand in a row, like tags along a shelf: turned one by one they would cross each other from the side; left flat they never can.")]
+        public bool faceCamera = true;
         public bool yawOnly = true;
 
         float alpha = -1f;
@@ -34,7 +36,7 @@ namespace CleanInstall
             Vector3 to = transform.position - cam.transform.position;
             float distance = to.magnitude;
             if (yawOnly) to.y = 0f;
-            if (to.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(to);
+            if (faceCamera && to.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(to);
 
             boost = Mathf.MoveTowards(boost, Emphasis, Time.deltaTime * 6f);
             float target = Mathf.Clamp01(Mathf.InverseLerp(far, near, distance) + boost) * Visibility;

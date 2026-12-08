@@ -61,7 +61,7 @@ namespace CleanInstall
             G.Narrator.AllowSkip = false;
             Hud.SetVisible(false);
             yield return Player.EnterFocus(boardView, 46f, 1.4f);
-            G.Narrator.Queue(Speakers.Clarity, "Someone wrote in the sand. The tide will smooth it over. Just watch.");
+            ClarityQueue("shore.wrote");
             Hud.SetVisible(true);
             Hud.SetObjective("Put the words back before the tide returns");
             board.onLineResolved = OnLine;
@@ -81,11 +81,14 @@ namespace CleanInstall
 
         IEnumerator ApproachTalk()
         {
-            yield return Clarity("You see? Nothing here. Sand, water. Nobody's memory.");
+            yield return Clarity("shore.nothing-here");
             yield return Tween.Until(() => Near(writingPoint, 7f));
             yield return G.Narrator.WaitUntilQuiet();
-            yield return Say(Speakers.Water, "…you came back.");
-            yield return Clarity("That isn't anyone. That is noise in the file.");
+            // The one piece of Drexciya's own prose Gaskins reprints is a traffic controller, "Bubble One", asking a
+            // cruiser to slow down and take care past an underwater building site (the Bubble Metropolis sleeve
+            // notes, p. 72). The water speaks to her in that register: a second control voice, from below.
+            yield return Say(Speakers.Water, "Bubble One to the walker on the sand. Ease your speed. We are building down here. Pass with care. I say again: with care.");
+            yield return Clarity("shore.noise");
             Hud.SetObjective("Read what is written in the sand");
         }
 
@@ -96,7 +99,7 @@ namespace CleanInstall
                 // Each line she holds lets a little more of the sound through, and the lights below answer.
                 glowTarget = 0.12f + 0.22f * board.Held;
                 Audio.Layer("mus_shore_clear", 0.22f * board.Held, 3f, true);
-                if (index == 0) G.Narrator.Queue(Speakers.Clarity, "I can suggest replacements, if the gaps bother you.");
+                if (index == 0) ClarityQueue("shore.replacements");
             }
         }
 
@@ -134,15 +137,19 @@ namespace CleanInstall
             Audio.Sfx("reveal_warm", 0.8f);
             Audio.Layer("mus_shore_clear", 1f, 4f, true);
             glowTarget = 1.25f;
-            yield return Player.TurnTo(water.transform.position + new Vector3(0f, 0.3f, -10f), 2.6f);
+            // (Aim by the sea's bounds: its mesh is built in world space, so its transform sits back at the origin.)
+            yield return Player.TurnTo(water.bounds.center + new Vector3(0f, 0.3f, -10f), 2.6f);
             yield return Wait(1.2f);
+            // The slave trade as an exchange of goods, against the country its cargo founded (Gaskins, pp. 69, 71); and
+            // her closing image of survivors who re-enter the living world able to live in the deep, on land, or
+            // wherever they choose (p. 78).
             yield return Say(Speakers.Water, "They wrote us down as cargo. We wrote ourselves down as a country.");
-            yield return Say(Speakers.Water, "Carry it. It was always yours.");
+            yield return Say(Speakers.Water, "You can breathe down here now, and up on the land, and anywhere you choose to go. Carry it with you.");
             yield return Wait(0.8f);
-            yield return Clarity("…That file has no source.");
+            yield return Clarity("shore.kept.no-source");
             G.ResolveMemory(MemoryId.Shore, true, board.Held / (float)board.Total);
             yield return Wait(1.6f);
-            yield return Clarity("You are retaining something I cannot verify. That is noted.");
+            yield return Clarity("shore.kept.noted");
             yield return Wait(0.6f);
         }
 
@@ -156,10 +163,10 @@ namespace CleanInstall
             if (Atmosphere.Current != null) Atmosphere.Current.FadeTint(new Color(0.62f, 0.64f, 0.7f), 4f);   // and the dusk out of the mist
             if (sun != null) StartCoroutine(Tween.Run(4f, k => sun.intensity = Mathf.Lerp(sun.intensity, 0.1f, k)));
             yield return Wait(3.4f);
-            yield return Clarity("There. Smooth sand. No one was ever here.");
+            yield return Clarity("shore.lost.smooth");
             G.ResolveMemory(MemoryId.Shore, false);
             yield return Wait(1.4f);
-            yield return Clarity("Doesn't that feel roomier?");
+            yield return Clarity("shore.lost.roomier");
             yield return Wait(0.6f);
         }
 

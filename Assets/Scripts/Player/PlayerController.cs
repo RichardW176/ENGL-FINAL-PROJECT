@@ -39,6 +39,10 @@ namespace CleanInstall
         public float Pitch => pitch;
         public Vector3 EyePosition => head.position;
         public float Speed01 => speed01;
+        /// <summary>Where she is in her stride, in radians. A footstep sounds each time it passes a multiple of π.</summary>
+        public float StridePhase => bobPhase;
+        /// <summary>How she is moving across the floor, in world space.</summary>
+        public Vector3 Velocity => planarVelocity;
         public float DistanceWalked { get; private set; }
         public float AngleLooked { get; private set; }
 

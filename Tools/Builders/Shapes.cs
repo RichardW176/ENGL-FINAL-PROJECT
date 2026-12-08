@@ -532,20 +532,27 @@ namespace CleanInstall.Build
         /// </summary>
         public static Mesh Ground(string name, float width, float length, int cellsX, int cellsZ, Func<float, float, float> height)
         {
-            return Keep("ground " + name, () =>
+            return Sheet(name, Marks(-width * 0.5f, width / cellsX, width * 0.5f), Marks(-length * 0.5f, length / cellsZ, length * 0.5f), height);
+        }
+
+        /// <summary>
+        /// A sheet in the XZ plane with its rows and columns wherever they are asked for (see <see cref="Marks"/>), so it
+        /// can be fine where the shape matters and coarse where it does not. Height comes from a function of (x, z).
+        /// <paramref name="headroom"/> grows the bounds upward and downward, for sheets a shader will move.
+        /// </summary>
+        public static Mesh Sheet(string name, float[] xs, float[] zs, Func<float, float, float> height, float headroom = 0f)
+        {
+            return Keep("sheet " + name, () =>
             {
-                int nx = cellsX + 1, nz = cellsZ + 1;
+                int nx = xs.Length, nz = zs.Length;
                 var verts = new Vector3[nx * nz];
                 for (int z = 0; z < nz; z++)
                     for (int x = 0; x < nx; x++)
-                    {
-                        float px = (x / (float)cellsX - 0.5f) * width, pz = (z / (float)cellsZ - 0.5f) * length;
-                        verts[z * nx + x] = new Vector3(px, height(px, pz), pz);
-                    }
-                var tris = new int[cellsX * cellsZ * 6];
+                        verts[z * nx + x] = new Vector3(xs[x], height(xs[x], zs[z]), zs[z]);
+                var tris = new int[(nx - 1) * (nz - 1) * 6];
                 int t = 0;
-                for (int z = 0; z < cellsZ; z++)
-                    for (int x = 0; x < cellsX; x++)
+                for (int z = 0; z < nz - 1; z++)
+                    for (int x = 0; x < nx - 1; x++)
                     {
                         int i = z * nx + x;
                         tris[t++] = i; tris[t++] = i + nx; tris[t++] = i + 1;
@@ -555,10 +562,41 @@ namespace CleanInstall.Build
                 if (verts.Length > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.vertices = verts;
                 mesh.triangles = tris;
-                mesh.RecalculateNormals();
+                // The normals come from the height itself and not from the triangles, so that the coarse parts of
+                // the sheet take the light as smoothly as the fine ones.
+                const float e = 0.05f;
+                var normals = new Vector3[verts.Length];
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    float px = verts[i].x, pz = verts[i].z;
+                    normals[i] = new Vector3(height(px - e, pz) - height(px + e, pz), 2f * e, height(px, pz - e) - height(px, pz + e)).normalized;
+                }
+                mesh.normals = normals;
                 mesh.RecalculateBounds();
+                if (headroom > 0f)
+                {
+                    var b = mesh.bounds;
+                    b.Expand(new Vector3(0f, headroom * 2f, 0f));
+                    mesh.bounds = b;
+                }
                 return mesh;
             });
+        }
+
+        /// <summary>
+        /// Coordinates for <see cref="Sheet"/>, written as start, step, end, step, end…: Marks(0, 0.25f, 10, 1, 24) runs
+        /// from 0 to 10 in quarter-metre steps and on to 24 in metre steps.
+        /// </summary>
+        public static float[] Marks(params float[] v)
+        {
+            var list = new List<float> { v[0] };
+            for (int i = 1; i + 1 < v.Length; i += 2)
+            {
+                float from = v[i - 1], to = v[i + 1];
+                int n = Mathf.Max(1, Mathf.RoundToInt((to - from) / v[i]));
+                for (int k = 1; k <= n; k++) list.Add(Mathf.Lerp(from, to, k / (float)n));
+            }
+            return list.ToArray();
         }
 
         // ------------------------------------------------------------------ noise

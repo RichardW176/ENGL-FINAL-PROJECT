@@ -11,6 +11,7 @@ namespace CleanInstall
     public class MirrorDouble : MonoBehaviour
     {
         public AvatarAppearance avatar;
+        public AvatarGait gait;
         [Tooltip("World Z of the glass she is reflected across.")]
         public float planeZ = 9f;
 
@@ -19,9 +20,12 @@ namespace CleanInstall
 
         public bool Free { get; private set; }
 
+        const float StridePerMetre = Mathf.PI / 0.7f;   // on her own she takes a step every 70 cm
+
         PlayerController player;
-        Vector3 velocity;
-        float bob, yaw, yawVelocity, pitch;
+        Vector3 velocity, lastPosition;
+        float yaw, yawVelocity, pitch, stride, walking;
+        Vector2 heading = Vector2.up;
         Coroutine routine;
         bool holding;
 
@@ -30,23 +34,28 @@ namespace CleanInstall
             player = target;
             if (player == null) return;
             transform.position = Reflected(player.transform.position);
+            lastPosition = transform.position;
             yaw = 180f - player.Yaw;
             Apply();
         }
+
+        void OnEnable() => lastPosition = transform.position;
 
         Vector3 Reflected(Vector3 p) => new Vector3(p.x, p.y, 2f * planeZ - p.z);
 
         void LateUpdate()
         {
-            if (player == null || Free || holding) { Breathe(); return; }
-            float lag = Mathf.Lerp(0.42f, 0.015f, Sync);
-            Vector3 before = transform.position;
-            transform.position = Vector3.SmoothDamp(before, Reflected(player.transform.position), ref velocity, lag);
-            yaw = Mathf.SmoothDampAngle(yaw, 180f - player.Yaw, ref yawVelocity, lag);
-            pitch = Mathf.Lerp(pitch, player.Pitch, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.01f, lag)));
-            float moved = (transform.position - before).magnitude;
-            bob += moved * 2.6f;
-            Apply();
+            bool reflecting = player != null && !Free && !holding;
+            if (reflecting)
+            {
+                float lag = Mathf.Lerp(0.42f, 0.015f, Sync);
+                transform.position = Vector3.SmoothDamp(transform.position, Reflected(player.transform.position), ref velocity, lag);
+                yaw = Mathf.SmoothDampAngle(yaw, 180f - player.Yaw, ref yawVelocity, lag);
+                pitch = Mathf.Lerp(pitch, player.Pitch, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.01f, lag)));
+                Apply();
+            }
+            else Breathe();
+            Walk(reflecting);
         }
 
         void Breathe()
@@ -58,11 +67,27 @@ namespace CleanInstall
         void Apply()
         {
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            if (avatar != null)
-            {
-                avatar.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(bob)) * 0.018f, 0f);
-                if (avatar.headPivot != null) avatar.headPivot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -40f, 40f) * 0.7f, 0f, 0f);
-            }
+            if (avatar != null && avatar.headPivot != null)
+                avatar.headPivot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -40f, 40f) * 0.7f, 0f, 0f);
+        }
+
+        /// <summary>
+        /// Her legs carry her as far as she has actually moved this frame. While she is a reflection she is in step
+        /// with the player, left foot for right; once she is not, the stride is her own.
+        /// </summary>
+        void Walk(bool reflecting)
+        {
+            float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            Vector3 moved = transform.position - lastPosition;
+            moved.y = 0f;
+            lastPosition = transform.position;
+            walking = Mathf.Lerp(walking, Mathf.Clamp01(moved.magnitude / dt / 1.6f), 1f - Mathf.Exp(-9f * dt));
+            Vector3 local = Quaternion.Inverse(transform.rotation) * moved;
+            var going = new Vector2(local.x, local.z);
+            if (going.sqrMagnitude > 1e-8f) heading = Vector2.Lerp(heading, going.normalized, 1f - Mathf.Exp(-12f * dt));
+            if (reflecting) stride = player.StridePhase + Mathf.PI;
+            else stride += moved.magnitude * StridePerMetre;
+            if (gait != null) gait.Pose(stride, walking, heading);
         }
 
         /// <summary>She stops being a reflection for a moment: turns to the player, steps toward the glass, then falls back in.</summary>
@@ -109,7 +134,6 @@ namespace CleanInstall
             yield return Tween.Run(seconds, k =>
             {
                 transform.position = Vector3.Lerp(from, target, k);
-                bob += Time.deltaTime * 7f;
                 Vector3 d = player.transform.position - transform.position;
                 yaw = Mathf.LerpAngle(y0, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Mathf.Clamp01(k * 3f));
                 pitch = Mathf.Lerp(pitch, 0f, Time.deltaTime * 3f);

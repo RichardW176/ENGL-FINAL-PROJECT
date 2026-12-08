@@ -170,35 +170,65 @@ namespace CleanInstall.Build
             av.tracksPlayer = false;
             var md = holder.gameObject.AddComponent<MirrorDouble>();
             md.avatar = av;
+            md.gait = body.GetComponent<AvatarGait>();
             md.planeZ = PlaneZ;
             level.reflection = md;
 
             // ---- everything she kept, hanging in the air on her side
+            // Set out a row at a time: the shorter phrases in the two lower rows, which have to part around the door,
+            // and the longest two, which are set smallest, in the two stronger colours.
             string[] phrases =
             {
-                "hold still, baby", "Saturday morning", "tender-headed, just like me", "low and slow",
-                "three, always three", "say it with me", "off the fire, then in", "come taste this",
-                "they learned to breathe", "the water remembers", "now you look like yourself", "eleven times",
+                // (all of them are words from her four memories: see IntakePuzzle, the Home builder and ShoreBoard)
+                "two thick braids", "it jes grew", "we win by one", "page one of ours",
+                "eleven times", "off the fire, then in", "say it with me", "come taste this",
+                "we learned to breathe", "a princess from outer space", "nobody is watching my hands", "it was never lost",
             };
             string[] tints = { "E08A1E", "DB5A93", "3F93DB", "D19B25" };
             var rng = new System.Random(303);
             var frags = new List<TextMeshPro>();
             var fragRoot = B.Group(root, "Kept Things");
-            for (int i = 0; i < phrases.Length; i++)
+            // Three rows of four. Each row is set out from the true width of its phrases, so that no two of them run
+            // into each other from any of the three pads. The rows step back as they come down: the lowest hangs
+            // behind anywhere her reflection can walk, and the other two are over her head. The lower two part around
+            // the door at her back, and the top one sits under the line of the statement signs as seen from the pads.
+            float[] rowY = { 1.25f, 2.38f, 3.3f };
+            float[] rowZ = { 17.3f, 16.3f, 15.3f };
+            float[] rowDrift = { 0.15f, 0.06f, 0.06f };
+            const float reach = 6.4f, between = 0.45f, doorClear = 1.5f;
+            for (int row = 0; row < 3; row++)
             {
-                // long phrases are set smaller, and every phrase is kept clear of the side walls
-                float size = Mathf.Lerp(3.6f, 2.5f, Mathf.InverseLerp(10f, 27f, phrases[i].Length)) * (0.92f + (float)rng.NextDouble() * 0.16f);
-                float half = phrases[i].Length * size * 0.024f;
-                float x = -4.8f + (i % 4) * 3.2f + (float)rng.NextDouble() * 1.2f - 0.6f;
-                x = Mathf.Clamp(x, -6.4f + half, 6.4f - half);
-                float y = 1.1f + (i / 4) * 1.05f + (float)rng.NextDouble() * 0.4f;
-                float z = 13.2f + (float)rng.NextDouble() * 4f;
-                var t = B.Text(fragRoot, "Kept " + i, phrases[i], new Vector3(x, y, z), new Vector3(0f, (float)rng.NextDouble() * 12f - 6f, 0f),
-                    size, B.Hex(tints[i % tints.Length]), FontKind.SansItalic, 7f, 0.7f);
-                var fl = t.gameObject.AddComponent<Floaty>();
-                fl.height = 0.08f + (float)rng.NextDouble() * 0.08f;
-                fl.period = 5f + (float)rng.NextDouble() * 4f;
-                frags.Add(t);
+                var line = new TextMeshPro[4];
+                var wide = new float[4];
+                for (int c = 0; c < 4; c++)
+                {
+                    int i = row * 4 + c;
+                    // long phrases are set smaller
+                    float size = Mathf.Lerp(3.6f, 2.5f, Mathf.InverseLerp(10f, 27f, phrases[i].Length)) * (0.92f + (float)rng.NextDouble() * 0.16f);
+                    line[c] = B.Text(fragRoot, "Kept " + i, phrases[i], Vector3.zero, Vector3.zero, size, B.Hex(tints[c]), FontKind.SansItalic, 7f, 0.7f);
+                    line[c].ForceMeshUpdate();
+                    wide[c] = line[c].textBounds.size.x;
+                }
+                if (row < 2)
+                {
+                    Spread(line, wide, 0, 2, -reach, -doorClear, between);
+                    Spread(line, wide, 2, 2, doorClear, reach, between);
+                }
+                else Spread(line, wide, 0, 4, -reach, reach, between);
+
+                foreach (var t in line)
+                {
+                    // Placed through the rect and not the transform: a text is a rect, and a position given to its
+                    // transform once its mesh has been made is not what gets written into the scene.
+                    t.rectTransform.anchoredPosition3D = new Vector3(t.rectTransform.anchoredPosition3D.x,
+                        rowY[row] + ((float)rng.NextDouble() * 2f - 1f) * rowDrift[row], rowZ[row] + (float)rng.NextDouble() * 0.1f - 0.05f);
+                    t.transform.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 4f - 2f, 0f);
+                    var fl = t.gameObject.AddComponent<Floaty>();
+                    fl.height = 0.06f + (float)rng.NextDouble() * 0.06f;
+                    fl.period = 5f + (float)rng.NextDouble() * 4f;
+                    fl.sway = 3f;
+                    frags.Add(t);
+                }
             }
             level.fragments = frags.ToArray();
 
@@ -257,6 +287,27 @@ namespace CleanInstall.Build
             return "Mirror built: " + root.GetComponentsInChildren<Renderer>(true).Length + " renderers";
         }
 
+        /// <summary>Sets part of a row of phrases side by side between two points: a little smaller if they would not
+        /// otherwise fit with the gap they are owed, and with whatever room is left over shared out between them and
+        /// at the two ends.</summary>
+        static void Spread(TextMeshPro[] line, float[] wide, int from, int count, float x0, float x1, float gap)
+        {
+            float total = 0f;
+            for (int k = from; k < from + count; k++) total += wide[k];
+            float room = x1 - x0;
+            float fit = Mathf.Min(1f, (room - gap * (count - 1)) / total);
+            float spare = room - total * fit;
+            float step = Mathf.Max(gap, spare / count);
+            float x = x0 + (spare - step * (count - 1)) * 0.5f;
+            for (int k = from; k < from + count; k++)
+            {
+                float w = wide[k] * fit;
+                line[k].fontSize *= fit;
+                line[k].rectTransform.anchoredPosition3D = new Vector3(x + w * 0.5f, 0f, 0f);
+                x += w + step;
+            }
+        }
+
         static AnswerPad Pad(Transform root, int index, float x)
         {
             const float z = 5.8f, panelZ = 8.5f;
@@ -269,17 +320,18 @@ namespace CleanInstall.Build
             ap.fill = fill.transform;
             ap.fillRenderer = fill.GetComponent<Renderer>();
 
-            // the statement: a sign hanging high over the glass line, tipped down, so it never hides who is behind the glass
-            // (verdict on top, statement underneath: the statement stays in view from the pad without looking up)
+            // the statement: a sign hanging high over the glass line, tipped down, so it never hides who is behind the glass.
+            // It carries the statement and nothing else. The strip along its top stays empty until she has affirmed it,
+            // and only then does the facility's verdict come up there.
             var panel = B.Group(pad, "Sign", new Vector3(0f, 2.92f, panelZ - z));
             panel.localRotation = Quaternion.Euler(-13f, 0f, 0f);
             B.Slab(panel, "Backing", Vector3.zero, new Vector2(3.3f, 1.3f), 0.02f, 0.08f, panelMat, false, false);
             B.Box(panel, "Edge", new Vector3(0f, -0.65f, -0.012f), new Vector3(3.12f, 0.014f, 0.012f), signEdge, false, false);
-            ap.label = B.Text(panel, "Label", "", new Vector3(0f, 0.45f, -0.02f), Vector3.zero, 1.2f, B.Hex("45DCCB"), FontKind.MonoBold, 3.0f, 0.26f, TextAlignmentOptions.Center, 26f);
-            ap.statement = B.Text(panel, "Statement", "", new Vector3(0f, -0.13f, -0.02f), Vector3.zero, 2.0f, Color.white, FontKind.SansBold, 3.0f, 0.86f, TextAlignmentOptions.Center);
+            ap.label = B.Text(panel, "Label", "", new Vector3(0f, 0.5f, -0.02f), Vector3.zero, 1.1f, B.Hex("45DCCB"), FontKind.MonoBold, 3.0f, 0.22f, TextAlignmentOptions.Center, 26f);
+            ap.statement = B.Text(panel, "Statement", "", new Vector3(0f, -0.06f, -0.02f), Vector3.zero, 2.0f, Color.white, FontKind.SansBold, 3.0f, 0.86f, TextAlignmentOptions.Center);
             ap.panel = panel.gameObject;
 
-            // its twin behind the glass: only the facility's verdict, hanging over where she will stand,
+            // its twin behind the glass: where the verdict hangs once there is one, over where she will stand,
             // seen from behind, the way a mirror would show it
             float tz = 2f * PlaneZ - z;
             var twin = B.Group(root, "Pad " + index + " (twin)", new Vector3(x, 0f, tz));

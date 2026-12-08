@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clarity's Lines</title>
+<meta name="claude:search" content="An editor for everything Clarity, the facility's voice in the game Clean Install, says, listed by setup step and moment, each line in a subtitle box that can be rewritten. Installed as a desktop app it saves each change into the game project's script file, so the running game says the new line the next time it comes up. White and teal like a clinical setup screen, with dark subtitle plates. A dialogue editor or script sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+  :root {
+    /* Layout: a fixed bar, a rail of the five setup steps, and one long sheet where every line sits in the
+       game's own subtitle plate. The facility's white and teal; amber is the game's "under review". */
+    --paper: #F3F7F8;
+    --surface: #FFFFFF;
+    --ink: #0A0D11;
+    --ink-2: #3A4651;
+    --mute: #5F6C76;
+    --rule: #D3DCE1;
+    --teal: #0F8F86;
+    --teal-ink: #0B6F68;
+    --teal-fill: #0B6F68;
+    --on-teal: #FFFFFF;
+    --teal-wash: #E1F5F2;
+    --amber: #8F5600;
+    --amber-wash: #FFF1DC;
+    --amber-mark: #FFB24D;
+    --rose: #B93226;
+    --rose-wash: #FDE8E5;
+    --plate: #0D1217;
+    --plate-rule: #0D1217;
+    --plate-ink: #F3F7F8;
+    --plate-eyebrow: #45DCCB;
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Roboto Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0A0D11;
+      --surface: #141A21;
+      --ink: #F3F7F8;
+      --ink-2: #C9D3D9;
+      --mute: #8C98A2;
+      --rule: #27313B;
+      --teal: #45DCCB;
+      --teal-ink: #45DCCB;
+      --teal-fill: #45DCCB;
+      --on-teal: #0A0D11;
+      --teal-wash: #0F2B2C;
+      --amber: #FFB24D;
+      --amber-wash: #33260F;
+      --amber-mark: #FFB24D;
+      --rose: #FF8A7F;
+      --rose-wash: #3A1714;
+      --plate: #1B232C;
+      --plate-rule: #2E3A45;
+      --plate-ink: #F3F7F8;
+      --plate-eyebrow: #45DCCB;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0A0D11;
+    --surface: #141A21;
+    --ink: #F3F7F8;
+    --ink-2: #C9D3D9;
+    --mute: #8C98A2;
+    --rule: #27313B;
+    --teal: #45DCCB;
+    --teal-ink: #45DCCB;
+    --teal-fill: #45DCCB;
+    --on-teal: #0A0D11;
+    --teal-wash: #0F2B2C;
+    --amber: #FFB24D;
+    --amber-wash: #33260F;
+    --amber-mark: #FFB24D;
+    --rose: #FF8A7F;
+    --rose-wash: #3A1714;
+    --plate: #1B232C;
+    --plate-rule: #2E3A45;
+    --plate-ink: #F3F7F8;
+    --plate-eyebrow: #45DCCB;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.5 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .app { height: 100%; display: flex; flex-direction: column; }
+
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+    padding: 14px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand { display: grid; gap: 2px; margin-right: auto; }
+  .eyebrow {
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--teal-ink);
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  #search {
+    width: 220px; max-width: 100%; height: 34px; padding: 0 12px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--paper);
+  }
+  .check { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--teal); }
+  .state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .tally { font: 400 12px/1.4 var(--font-mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 28px; padding: 0 12px;
+    border: 1px solid transparent; border-radius: 999px;
+    background: var(--teal-wash); color: var(--teal-ink);
+    font: 500 12px/1 var(--font-mono); letter-spacing: .04em; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill[data-state="copy"] { background: transparent; border-color: var(--rule); color: var(--mute); }
+  .pill[data-state="busy"] { background: var(--amber-wash); color: var(--amber); }
+  .pill[data-state="error"] { background: var(--rose-wash); color: var(--rose); }
+
+  .notice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    padding: 12px 24px;
+    background: var(--teal-wash);
+    border-bottom: 1px solid var(--rule);
+  }
+  .notice[data-kind="warn"] { background: var(--rose-wash); }
+  .notice p { margin: 0; flex: 1 1 340px; max-width: 76ch; }
+  .notice form { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+  .notice form input {
+    flex: 1 1 280px; min-width: 0; height: 34px; padding: 0 10px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--surface);
+    font: 13px var(--font-mono);
+  }
+  .btn {
+    height: 34px; padding: 0 14px;
+    border: 1px solid transparent; border-radius: 8px;
+    background: var(--teal-fill); color: var(--on-teal);
+    font: 600 14px/1 var(--font-sans); white-space: nowrap; cursor: pointer;
+  }
+  .btn.quiet { background: transparent; border-color: var(--rule); color: var(--teal-ink); }
+
+  .work { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+  .steps {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 20px 12px 20px 24px;
+    overflow-y: auto;
+    border-right: 1px solid var(--rule);
+  }
+  .step {
+    display: grid; gap: 2px;
+    padding: 10px 12px;
+    border: 0; border-left: 2px solid transparent; border-radius: 0 8px 8px 0;
+    background: none; text-align: left; cursor: pointer;
+  }
+  .step .n { font: 500 10.5px/1.4 var(--font-mono); letter-spacing: .14em; color: var(--mute); }
+  .step .t { font-weight: 600; }
+  .step .c { font: 400 12px/1.4 var(--font-mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .step .c b { font-weight: 500; color: var(--amber); }
+  .step[aria-current="true"] { border-left-color: var(--teal); background: var(--teal-wash); }
+  .step[aria-current="true"] .n { color: var(--teal-ink); }
+
+  .sheet { overflow-y: auto; padding: 4px 32px 96px; scroll-behavior: smooth; }
+  .scene { max-width: 900px; padding-top: 28px; }
+  .scene-head { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  h2 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+  .beat { display: grid; gap: 14px; padding-top: 24px; }
+  h3 {
+    margin: 0;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--mute);
+  }
+  .line { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 6px 20px; align-items: start; }
+  .cue { margin: 0; padding-top: 13px; color: var(--mute); font-size: 13.5px; line-height: 1.45; }
+  .plate {
+    position: relative; grid-column: 2;
+    display: grid; gap: 2px;
+    max-width: 600px; padding: 10px 16px 12px 18px;
+    border: 1px solid var(--plate-rule); border-radius: 12px;
+    background: var(--plate);
+  }
+  .plate:focus-within { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--teal); }
+  .is-edited .plate::before {
+    content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 3px;
+    border-radius: 2px; background: var(--amber-mark);
+  }
+  .who {
+    font: 500 10.5px/1.4 var(--font-mono);
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--plate-eyebrow);
+  }
+  textarea {
+    display: block; width: 100%; min-height: 26px; margin: 0; padding: 0;
+    border: 0; outline: 0; resize: none; overflow: hidden;
+    background: transparent; color: var(--plate-ink);
+    font: 400 17px/1.5 var(--font-sans);
+  }
+  textarea::placeholder { color: #8C98A2; font-style: italic; }
+  textarea::selection { background: #0F8F86; color: #FFFFFF; }
+  textarea[readonly] { cursor: default; }
+  .meta {
+    grid-column: 2;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+    min-height: 22px;
+    font: 400 12px/1.4 var(--font-mono); color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta code { font: inherit; overflow-wrap: anywhere; }
+  .mark { padding: 2px 8px; border-radius: 999px; background: var(--amber-wash); color: var(--amber); font-weight: 500; }
+  .link {
+    padding: 0; border: 0; background: none;
+    color: var(--teal-ink); font: inherit;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .warn { grid-column: 2; margin: 0; max-width: 600px; color: var(--amber); font-size: 13.5px; }
+  .none { padding: 48px 0; color: var(--mute); }
+
+  .foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    color: var(--mute); font-size: 12.5px;
+  }
+  .foot code { font: 12px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .where { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .help { flex: 1 1 420px; }
+
+  /* A narrow window scrolls as one page, with the steps pinned to its top. */
+  @media (max-width: 860px) {
+    html { scroll-behavior: smooth; }
+    .app { height: auto; min-height: 100%; }
+    .bar, .notice, .foot { padding-left: 16px; padding-right: 16px; }
+    .work { display: block; flex: 1 0 auto; }
+    .steps {
+      position: sticky; top: 0; z-index: 2;
+      flex-direction: row; gap: 4px;
+      padding: 8px 16px 0;
+      overflow-x: auto; overflow-y: hidden;
+      background: var(--paper);
+      border-right: 0; border-bottom: 1px solid var(--rule);
+    }
+    .step { flex: 0 0 auto; border-left: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; }
+    .step[aria-current="true"] { border-bottom-color: var(--teal); }
+    .sheet { overflow: visible; padding: 0 16px 72px; }
+    .scene { scroll-margin-top: 84px; }
+    .line { grid-template-columns: minmax(0, 1fr); }
+    .cue { padding-top: 0; }
+    .cue:empty { display: none; }
+    .plate, .meta, .warn { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html, .sheet { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <span class="eyebrow">Clean Install · Script</span>
+      <h1>Clarity’s lines</h1>
+    </div>
+    <div class="find">
+      <input id="search" type="search" placeholder="Find a line" aria-label="Find a line" autocomplete="off" spellcheck="false">
+      <label class="check" for="only-edited"><input id="only-edited" type="checkbox">Edited only</label>
+    </div>
+    <div class="state">
+      <span id="tally" class="tally"></span>
+      <span id="status" class="pill" data-state="copy" role="status" aria-live="polite">Read-only copy</span>
+    </div>
+  </header>
+  <div id="notice" class="notice" hidden></div>
+  <div class="work">
+    <nav id="steps" class="steps" aria-label="Setup steps"></nav>
+    <main id="sheet" class="sheet"></main>
+  </div>
+  <footer class="foot">
+    <span id="where" class="where" hidden></span>
+    <span class="help">Keep each line’s id. Leave a line empty and Clarity skips it. Wrap a word in <code>[[double brackets]]</code> and the facility redacts it on screen.</span>
+  </footer>
+</div>
+
+<script type="application/json" id="script-snapshot">{
+  "about": "Everything Clarity says, in the order it comes up. Change the text of a line and keep its id. An empty text makes her skip that line. {count} and {name} are filled in by the game.",
+  "scenes": [
+    {
+      "id": "intake",
+      "title": "Intake",
+      "step": 1,
+      "lines": [
+        {
+          "id": "intake.wake.good-morning",
+          "beat": "Waking up",
+          "when": "Her eyes open in the pod.",
+          "text": "Good morning."
+        },
+        {
+          "id": "intake.wake.asleep",
+          "beat": "Waking up",
+          "when": "",
+          "text": "You've been asleep for a long time. I'll give you some time to get your bearings."
+        },
+        {
+          "id": "intake.wake.name",
+          "beat": "Waking up",
+          "when": "After she has looked around.",
+          "text": "You might not remember me. For a refresher, I'm Clarity. I'll be guiding your release today."
+        },
+        {
+          "id": "intake.wake.reserved",
+          "beat": "Waking up",
+          "when": "",
+          "text": "A reservation as recently opened up for you in our future! Today, we get you ready for it."
+        },
+        {
+          "id": "intake.wake.motor",
+          "beat": "Waking up",
+          "when": "After her first few steps.",
+          "text": "Good. Motor functions appear to have been unaffected by stasis. Lovely."
+        },
+        {
+          "id": "intake.wake.mirror",
+          "beat": "Waking up",
+          "when": "",
+          "text": "Before anything else, go look at yourself trough that mirror on your left."
+        },
+        {
+          "id": "intake.mirror.there-you-are",
+          "beat": "At the mirror",
+          "when": "She reaches the mirror and sees herself.",
+          "text": "There you are."
+        },
+        {
+          "id": "intake.mirror.profile",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "In the top left corner you will see your profile. I'll update it as we go through the process."
+        },
+        {
+          "id": "intake.mirror.standardize",
+          "beat": "At the mirror",
+          "when": "Just before her hair is changed.",
+          "text": "Let's start with something small: Your appearance must first be up to par."
+        },
+        {
+          "id": "intake.mirror.simpler",
+          "beat": "At the mirror",
+          "when": "Once it has been changed.",
+          "text": "There. Much easier to maintain. "
+        },
+        {
+          "id": "intake.mirror.inside",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "That was the easy part. The hard part is what's inside you. "
+        },
+        {
+          "id": "intake.mirror.corrupted",
+          "beat": "At the mirror",
+          "when": "",
+          "text": "You're carrying a cache of corrupted memories- pieces that won't fit where you're going."
+        },
+        {
+          "id": "intake.console.go-ahead",
+          "beat": "The intake console",
+          "when": "While she has yet to use the console.",
+          "text": "Don't be alarmed- we will remove them together. The console by the door will show you one. "
+        },
+        {
+          "id": "intake.console.in-pieces",
+          "beat": "The intake console",
+          "when": "The scrambled memory comes up.",
+          "text": "See? Like I said: In pieces. "
+        },
+        {
+          "id": "intake.console.auto-fix",
+          "beat": "The intake console",
+          "when": "",
+          "text": "You don't need to do anything. In a moment, my system will automatically remove this from your cache."
+        },
+        {
+          "id": "intake.console.let-go",
+          "beat": "The intake console",
+          "when": "With about 40 seconds left.",
+          "text": "Don't bother with it. Corrupted memories are all junk. "
+        },
+        {
+          "id": "intake.console.shortly",
+          "beat": "The intake console",
+          "when": "With 14 seconds left.",
+          "text": "Erasure starting shortly."
+        },
+        {
+          "id": "intake.kept.oh",
+          "beat": "If she keeps the memory",
+          "when": "Only if she put every fragment back in order.",
+          "text": "Oh."
+        },
+        {
+          "id": "intake.kept.back-together",
+          "beat": "If she keeps the memory",
+          "when": "Only if she put every fragment back in order.",
+          "text": "You put it back together. There was nothing left for my system to remove."
+        },
+        {
+          "id": "intake.kept.removed",
+          "beat": "If she keeps the memory",
+          "when": "If some fragments were removed but enough survived.",
+          "text": "There. Nice and tidy. "
+        },
+        {
+          "id": "intake.kept.enough",
+          "beat": "If she keeps the memory",
+          "when": "If some fragments were removed but enough survived.",
+          "text": "Some of it was still in order. Enough to count as retained, I'm afraid."
+        },
+        {
+          "id": "intake.kept.permitted",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "That's permitted. You're allowed to keep what you desire."
+        },
+        {
+          "id": "intake.kept.note-it",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "I do have to note it, though Retained memories lower your eligibility for release."
+        },
+        {
+          "id": "intake.kept.no-room",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "Every memory you keep is an extra piece the future has to carry for you- and an extra reason not to take you."
+        },
+        {
+          "id": "intake.lost.lighter",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "There. All gone. Doesn't that feel lighter?"
+        },
+        {
+          "id": "intake.lost.perfect",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Note your eligibility: A perfect one hundred percent. Let's keep it that way."
+        },
+        {
+          "id": "intake.lost.how-it-works",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "This is the process. The less you carry, the more room the future has for you."
+        },
+        {
+          "id": "intake.continue",
+          "beat": "Leaving intake",
+          "when": "Either way, as the door to the hall opens.",
+          "text": "No need to decide anything yet. Let's continue."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "step": 2,
+      "lines": [
+        {
+          "id": "home.hall.this-way",
+          "beat": "In the hall, on the way in",
+          "when": "She steps out into the hall.",
+          "text": "This way. Three more files, then the future awaits."
+        },
+        {
+          "id": "home.hall.far-end",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "That's it right there at the far end of the hall. Your future. Can you see it? Clean, bright- it'll be yours soon."
+        },
+        {
+          "id": "home.hall.designation",
+          "beat": "In the hall, on the way in",
+          "when": "Only if she kept the first memory.",
+          "text": "It's reserved for you in your name. Well — in your designation."
+        },
+        {
+          "id": "home.hall.window",
+          "beat": "In the hall, on the way in",
+          "when": "If she stops to look out of the window.",
+          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
+        },
+        {
+          "id": "home.door.first-file",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 01.",
+          "text": "First file: Label \"Home\". Diagnosis: A number of unverified individuals. unlisted substances, and a great deal of noise."
+        },
+        {
+          "id": "home.door.step-inside",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "While you're inside, I'll replace it with a standard nutrition memory. Go ahead, you won't feel a thing. "
+        },
+        {
+          "id": "home.here-we-are",
+          "beat": "In the kitchen",
+          "when": "She arrives in the kitchen.",
+          "text": "Here we are. Please don't touch anything."
+        },
+        {
+          "id": "home.matching",
+          "beat": "In the kitchen",
+          "when": "",
+          "text": "I'm matching each item to a standard record. Anything that doesn't match gets corrected."
+        },
+        {
+          "id": "home.names",
+          "beat": "In the kitchen",
+          "when": "After the first relative has spoken.",
+          "text": "Those names aren't in my records. I've removed them for your comfort."
+        },
+        {
+          "id": "home.put-down",
+          "beat": "In the kitchen",
+          "when": "The first time she picks up an ingredient.",
+          "text": "Please put that down. Unlisted substances can't be matched."
+        },
+        {
+          "id": "home.one-wrong",
+          "beat": "In the kitchen",
+          "when": "",
+          "text": "If you insist on matching them yourself: one wrong match, and I correct the record."
+        },
+        {
+          "id": "home.mismatch",
+          "beat": "In the kitchen",
+          "when": "Every time she gives an ingredient to the wrong relative.",
+          "text": "Mismatch. Correcting the record."
+        },
+        {
+          "id": "home.tidier",
+          "beat": "In the kitchen",
+          "when": "After the first wrong match only.",
+          "text": "Two entries resolved. Isn't that tidier?"
+        },
+        {
+          "id": "home.kept.name",
+          "beat": "If she keeps the memory",
+          "when": "Just after her family says her name.",
+          "text": "…That name is not in your file."
+        },
+        {
+          "id": "home.kept.recorded",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You've chosen to retain a corrupted memory. That's permitted. It is also recorded."
+        },
+        {
+          "id": "home.kept.damaged",
+          "beat": "If she keeps the memory",
+          "when": "Only if some of her relatives were corrected.",
+          "text": "It's damaged, at least. Some of them won't be speaking again."
+        },
+        {
+          "id": "home.lost.nutrition",
+          "beat": "If the memory is cleaned",
+          "when": "The kitchen has bleached away.",
+          "text": "There. A standard nutrition memory. Balanced. Quiet."
+        },
+        {
+          "id": "home.lost.nobody",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Nobody in it to miss."
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "title": "The Shore",
+      "step": 3,
+      "lines": [
+        {
+          "id": "shore.hall.standards",
+          "beat": "In the hall, on the way in",
+          "when": "If she kept Home.",
+          "text": "Your eligibility is down again. I want to be honest with you: the future has standards."
+        },
+        {
+          "id": "shore.hall.review",
+          "beat": "In the hall, on the way in",
+          "when": "If she kept Home.",
+          "text": "Look at the screens. They've started calling your reservation a review."
+        },
+        {
+          "id": "shore.hall.beautifully",
+          "beat": "In the hall, on the way in",
+          "when": "If Home was cleaned.",
+          "text": "You're doing beautifully. Look at that number."
+        },
+        {
+          "id": "shore.hall.easier",
+          "beat": "In the hall, on the way in",
+          "when": "If Home was cleaned.",
+          "text": "And look at you. So much easier on the eyes."
+        },
+        {
+          "id": "shore.door.no-source",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 02.",
+          "text": "This next one puzzles me. It has no source. No date, no location, no author."
+        },
+        {
+          "id": "shore.door.ocean",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "You have never been near an ocean. And yet it takes up so much room."
+        },
+        {
+          "id": "shore.door.tide",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "Step in and let the tide have it."
+        },
+        {
+          "id": "shore.nothing-here",
+          "beat": "On the beach",
+          "when": "She arrives on the beach.",
+          "text": "You see? Nothing here. Sand, water. Nobody's memory."
+        },
+        {
+          "id": "shore.noise",
+          "beat": "On the beach",
+          "when": "Right after the water first speaks to her.",
+          "text": "That isn't anyone. That is noise in the file."
+        },
+        {
+          "id": "shore.wrote",
+          "beat": "On the beach",
+          "when": "She kneels to the writing in the sand.",
+          "text": "Someone wrote in the sand. The tide will smooth it over. Just watch."
+        },
+        {
+          "id": "shore.replacements",
+          "beat": "On the beach",
+          "when": "After she holds the first line.",
+          "text": "I can suggest replacements, if the gaps bother you."
+        },
+        {
+          "id": "shore.corrected.first",
+          "beat": "On the beach",
+          "when": "If the tide takes the first line.",
+          "text": "Corrected. That reads much better."
+        },
+        {
+          "id": "shore.corrected.second",
+          "beat": "On the beach",
+          "when": "If the tide takes the second line.",
+          "text": "There. Much kinder."
+        },
+        {
+          "id": "shore.corrected.later",
+          "beat": "On the beach",
+          "when": "If the tide takes the third or fourth line.",
+          "text": "Corrected."
+        },
+        {
+          "id": "shore.kept.no-source",
+          "beat": "If she keeps the memory",
+          "when": "After the water has answered her.",
+          "text": "…That file has no source."
+        },
+        {
+          "id": "shore.kept.noted",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You are retaining something I cannot verify. That is noted."
+        },
+        {
+          "id": "shore.lost.smooth",
+          "beat": "If the memory is cleaned",
+          "when": "The beach has gone flat and grey.",
+          "text": "There. Smooth sand. No one was ever here."
+        },
+        {
+          "id": "shore.lost.roomier",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "Doesn't that feel roomier?"
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "title": "The Mirror",
+      "step": 4,
+      "lines": [
+        {
+          "id": "mirror.hall.direct",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept two or more memories.",
+          "text": "I'll be direct. At this number, release is no longer guaranteed."
+        },
+        {
+          "id": "mirror.hall.set-down",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept two or more memories.",
+          "text": "You could still fix that. Everything you're holding can be set down."
+        },
+        {
+          "id": "mirror.hall.one-thing",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept exactly one memory.",
+          "text": "Nearly there. One small thing still weighing on you, but nearly there."
+        },
+        {
+          "id": "mirror.hall.becoming",
+          "beat": "In the hall, on the way in",
+          "when": "If she has kept none.",
+          "text": "Nearly there. You are becoming exactly who the future needs."
+        },
+        {
+          "id": "mirror.door.last-file",
+          "beat": "In the hall, on the way in",
+          "when": "She comes up to door 03.",
+          "text": "Last file. This one is self-referential. A reflection that kept a copy."
+        },
+        {
+          "id": "mirror.door.check",
+          "beat": "In the hall, on the way in",
+          "when": "",
+          "text": "It's a simple check. A healthy mind agrees with its reflection."
+        },
+        {
+          "id": "mirror.calibration",
+          "beat": "The calibration",
+          "when": "She arrives in front of the glass.",
+          "text": "Final calibration. Stand anywhere."
+        },
+        {
+          "id": "mirror.reflection",
+          "beat": "The calibration",
+          "when": "",
+          "text": "That is your reflection. Move, and she moves. There is nothing more to her than that."
+        },
+        {
+          "id": "mirror.statements",
+          "beat": "The calibration",
+          "when": "After she has walked about a little.",
+          "text": "I will show you three statements. Stand on a correct one and hold still. Your reflection will agree."
+        },
+        {
+          "id": "mirror.choose-for-you",
+          "beat": "The calibration",
+          "when": "As the second set of statements goes up.",
+          "text": "I will choose for you if you need more time."
+        },
+        {
+          "id": "mirror.no-need",
+          "beat": "The calibration",
+          "when": "As the third set goes up.",
+          "text": "There is no need to think. Simply choose what feels correct."
+        },
+        {
+          "id": "mirror.incorrect",
+          "beat": "After each choice",
+          "when": "She affirms the statement that is really hers.",
+          "text": "Incorrect. That is not in your record."
+        },
+        {
+          "id": "mirror.please-correct",
+          "beat": "After each choice",
+          "when": "After the first time she does that.",
+          "text": "Please choose a correct statement. Incorrect statements cannot be saved."
+        },
+        {
+          "id": "mirror.correct",
+          "beat": "After each choice",
+          "when": "She affirms one of the facility's statements.",
+          "text": "Correct. Thank you."
+        },
+        {
+          "id": "mirror.chose-for-you",
+          "beat": "After each choice",
+          "when": "The timer ran out, so Clarity chose for her.",
+          "text": "You were taking a long time. I have affirmed a correct statement for you."
+        },
+        {
+          "id": "mirror.agrees",
+          "beat": "After each choice",
+          "when": "After the first facility statement is affirmed.",
+          "text": "See how she agrees? That is all a reflection is."
+        },
+        {
+          "id": "mirror.one-more",
+          "beat": "After each choice",
+          "when": "After the second.",
+          "text": "One more, and you will agree with yourself completely."
+        },
+        {
+          "id": "mirror.kept.scheduled",
+          "beat": "If she keeps the memory",
+          "when": "After her double has stepped into her.",
+          "text": "…That file was scheduled for deletion on every previous install."
+        },
+        {
+          "id": "mirror.kept.recorded",
+          "beat": "If she keeps the memory",
+          "when": "",
+          "text": "You have retained it. I have recorded that, too."
+        },
+        {
+          "id": "mirror.lost.normalized",
+          "beat": "If the memory is cleaned",
+          "when": "Nothing is left behind the glass.",
+          "text": "Reflection normalized. You agree with yourself completely."
+        },
+        {
+          "id": "mirror.lost.light",
+          "beat": "If the memory is cleaned",
+          "when": "",
+          "text": "There is no one in there now. Only light, bouncing."
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Release",
+      "step": 5,
+      "lines": [
+        {
+          "id": "release.hall.with-her",
+          "beat": "In the hall, on the way to the form",
+          "when": "Only if she kept the Mirror.",
+          "text": "…You were not supposed to come out of there with her."
+        },
+        {
+          "id": "release.hall.everything",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept nothing.",
+          "text": "And that's everything. Look at you. Nothing left to weigh you down."
+        },
+        {
+          "id": "release.hall.one-step",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept nothing.",
+          "text": "One step left. The release form, in the hall ahead."
+        },
+        {
+          "id": "release.hall.reviewed",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept anything.",
+          "text": "That's every file reviewed. One step left: the release form."
+        },
+        {
+          "id": "release.hall.kept-count",
+          "beat": "In the hall, on the way to the form",
+          "when": "If she has kept anything. The game puts “one item”, “2 items” and so on in place of {count}.",
+          "text": "You've kept {count}. The form will let you fix that."
+        },
+        {
+          "id": "release.form.everything",
+          "beat": "The release form",
+          "when": "The form opens with her kept memories on it.",
+          "text": "Here is everything you kept."
+        },
+        {
+          "id": "release.form.uncheck",
+          "beat": "The release form",
+          "when": "",
+          "text": "Uncheck each one and your eligibility returns. The minimum for release is one hundred percent."
+        },
+        {
+          "id": "release.form.nothing",
+          "beat": "The release form",
+          "when": "The form opens with nothing on it.",
+          "text": "Nothing left to review. Whenever you're ready."
+        },
+        {
+          "id": "release.form.take-your-time",
+          "beat": "The release form",
+          "when": "She has left everything checked for about ten seconds.",
+          "text": "Take your time."
+        },
+        {
+          "id": "release.form.help",
+          "beat": "The release form",
+          "when": "A few seconds after that, as Clarity's own cursor appears.",
+          "text": "Here — let me help."
+        },
+        {
+          "id": "release.thanks.1",
+          "beat": "When she unchecks a memory",
+          "when": "The first one she unchecks.",
+          "text": "Thank you."
+        },
+        {
+          "id": "release.thanks.2",
+          "beat": "When she unchecks a memory",
+          "when": "The second.",
+          "text": "Lighter already."
+        },
+        {
+          "id": "release.thanks.3",
+          "beat": "When she unchecks a memory",
+          "when": "The third.",
+          "text": "Almost there."
+        },
+        {
+          "id": "release.thanks.4",
+          "beat": "When she unchecks a memory",
+          "when": "The fourth, and any after it.",
+          "text": "That's the spirit."
+        },
+        {
+          "id": "release.form.one-less",
+          "beat": "When she unchecks a memory",
+          "when": "A countdown runs out and a memory is deleted, with others still left.",
+          "text": "There. One less thing to carry."
+        },
+        {
+          "id": "release.form.all-gone",
+          "beat": "When she unchecks a memory",
+          "when": "The last memory is deleted.",
+          "text": "There. All gone."
+        },
+        {
+          "id": "release.form.take-it",
+          "beat": "When she unchecks a memory",
+          "when": "She presses a delete button in one of Clarity's pop-ups.",
+          "text": "Thank you. I'll take it from here."
+        },
+        {
+          "id": "release.form.hundred",
+          "beat": "When she unchecks a memory",
+          "when": "Nothing is checked any more.",
+          "text": "There. One hundred percent. Hold the button and we're done."
+        },
+        {
+          "id": "release.recheck.of-course",
+          "beat": "When she checks one again",
+          "when": "She re-checks one that she unchecked herself.",
+          "text": "Of course. Take your time."
+        },
+        {
+          "id": "release.defend.1",
+          "beat": "When she checks one again",
+          "when": "Each time she undoes Clarity, by putting back a memory it unchecked or by refusing one of its pop-ups. These eleven follow in order, and the later ones come out scrambled on screen.",
+          "text": "Oh. You put it back."
+        },
+        {
+          "id": "release.defend.2",
+          "beat": "When she checks one again",
+          "when": "The second time.",
+          "text": "It's only weight."
+        },
+        {
+          "id": "release.defend.3",
+          "beat": "When she checks one again",
+          "when": "The third time.",
+          "text": "You don't need that where you're going."
+        },
+        {
+          "id": "release.defend.4",
+          "beat": "When she checks one again",
+          "when": "The fourth time.",
+          "text": "I'm trying to give you a future."
+        },
+        {
+          "id": "release.defend.5",
+          "beat": "When she checks one again",
+          "when": "The fifth time.",
+          "text": "Everyone else let go."
+        },
+        {
+          "id": "release.defend.6",
+          "beat": "When she checks one again",
+          "when": "The sixth time.",
+          "text": "Why would you want to carry that?"
+        },
+        {
+          "id": "release.defend.7",
+          "beat": "When she checks one again",
+          "when": "The seventh time.",
+          "text": "Please. It is so much easier to be new."
+        },
+        {
+          "id": "release.defend.8",
+          "beat": "When she checks one again",
+          "when": "The eighth time.",
+          "text": "I can't release you like this."
+        },
+        {
+          "id": "release.defend.9",
+          "beat": "When she checks one again",
+          "when": "The ninth time.",
+          "text": "You are not compatible with the future."
+        },
+        {
+          "id": "release.defend.10",
+          "beat": "When she checks one again",
+          "when": "The tenth time.",
+          "text": "Stop. Stop putting it back."
+        },
+        {
+          "id": "release.defend.11",
+          "beat": "When she checks one again",
+          "when": "Every time after that.",
+          "text": "Please."
+        },
+        {
+          "id": "release.clean.gate",
+          "beat": "The two endings",
+          "when": "Clean release: the gate opens.",
+          "text": "The gate is open. Go on."
+        },
+        {
+          "id": "release.clean.fit",
+          "beat": "The two endings",
+          "when": "",
+          "text": "You'll fit right in."
+        },
+        {
+          "id": "release.crash.no-name",
+          "beat": "The two endings",
+          "when": "Refusal: the installation fails. Used if her family said her name, which the game puts in place of {name}.",
+          "text": "There is no ‘{name}’ in my records. There is no—"
+        },
+        {
+          "id": "release.crash.no-one",
+          "beat": "The two endings",
+          "when": "Refusal: the installation fails. Used if her name was never spoken.",
+          "text": "There is no one registered to keep them. There is no—"
+        }
+      ]
+    }
+  ]
+}</script>
+<script type="application/json" id="script-first-draft">{
+  "intake.wake.asleep": "You've been asleep for a while. That's normal. Take a moment.",
+  "intake.wake.name": "I'm Clarity. I'll be guiding your release.",
+  "intake.wake.reserved": "There is a place reserved for you in the future. Today we get you ready for it.",
+  "intake.wake.motor": "Good. Motor functions are lovely.",
+  "intake.wake.mirror": "Before anything else, come and see yourself. The mirror, on your left.",
+  "intake.mirror.profile": "That's your profile, in the corner. I'll keep it up to date as we go.",
+  "intake.mirror.standardize": "We'll start with something small. Appearance standardization.",
+  "intake.mirror.simpler": "There. Much simpler to maintain.",
+  "intake.mirror.inside": "That was the easy part. The rest is on the inside.",
+  "intake.mirror.corrupted": "You're carrying corrupted memories. Fragments. Things that won't fit where you're going.",
+  "intake.console.go-ahead": "The console by the door will show you one. Go ahead.",
+  "intake.console.in-pieces": "See? It's in pieces. You don't need to do anything.",
+  "intake.console.auto-fix": "In a moment, auto-fix will remove whatever doesn't fit.",
+  "intake.console.let-go": "Really, you can let it go. It's only a costume.",
+  "intake.console.shortly": "Auto-fix is starting shortly.",
+  "intake.kept.back-together": "You put it back together. There was nothing left for auto-fix to remove.",
+  "intake.kept.removed": "There. Auto-fix removed what didn't fit.",
+  "intake.kept.permitted": "That's permitted. You are allowed to keep things.",
+  "intake.kept.note-it": "I do have to note it. Retained items lower your release eligibility.",
+  "intake.kept.no-room": "Every memory you keep is a reason the future might not have room for you.",
+  "intake.lost.perfect": "Your eligibility is perfect, by the way. One hundred percent.",
+  "intake.lost.how-it-works": "That is how this works. The less you carry, the more room the future has for you.",
+  "home.hall.this-way": "This way. Three more files, then release.",
+  "home.hall.far-end": "That's it, at the far end of the hall. Your future. Clean, bright, everything provided.",
+  "home.hall.designation": "It's reserved in your name. Well — in your designation.",
+  "home.hall.window": "Go on, look. Everyone out there arrived the way you will. Light.",
+  "home.door.first-file": "First file. It's labeled ‘home.’ Unverified persons. Unlisted substances. A great deal of noise.",
+  "home.door.step-inside": "Step inside. I'll replace it with a standard nutrition memory. You won't have to do a thing."
+}</script>
+<script type="module">
+  // Where her script lives inside the Unity project, and where that project is unless told otherwise.
+  const SCRIPT = "Assets/Resources/Dialogue/Clarity.json";
+  const DEFAULT_PROJECT = "~/Desktop/Unity/ENGL-FINAL-PROJECT";
+  const STORE = "clarity-lines.project";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const remember = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch { /* a convenience only */ } },
+  };
+
+  // The script as it stood when this page was published: what is shown before the app has the file.
+  const snapshot = JSON.parse($("#script-snapshot").textContent);
+  // What "Edited" and "Restore original" compare against is the script as first drafted. The lines that had
+  // already been rewritten when the page was published are listed with their first wording; the rest were
+  // still as first drafted, so the snapshot has it.
+  const firstDraft = JSON.parse($("#script-first-draft")?.textContent || "{}");
+  const baseline = new Map();
+  for (const scene of snapshot.scenes ?? []) for (const line of scene.lines ?? [])
+    baseline.set(line.id, Object.hasOwn(firstDraft, line.id) ? String(firstDraft[line.id]) : line.text ?? "");
+
+  let sheet = snapshot;            // what is on screen; replaced by the file once the app has it
+  let signature = "";              // the shape of what is on screen, to tell a rewrite from a restructure
+  let desktop = null, fs = null;
+  let connected = false, busy = false, failed = false;
+  let project = remember.get(STORE) || DEFAULT_PROJECT;
+  let lastMtime = 0, saveTimer = 0, watchTimer = 0, noticeTag = "";
+  const dirty = new Map();         // id -> text typed here that is not in the file yet
+  const rows = new Map();          // id -> the row on screen, in reading order
+
+  // ---------------------------------------------------------------- the sheet
+
+  const shape = (data) => JSON.stringify((data.scenes ?? []).map((s) => [s.id, s.title, s.step, (s.lines ?? []).map((l) => [l.id, l.beat, l.when])]));
+
+  /** What scrolls: the sheet in a wide window, the whole page in a narrow one. */
+  const scroller = () => getComputedStyle($("#sheet")).overflowY === "visible" ? document.scrollingElement : $("#sheet");
+
+  function render() {
+    const main = $("#sheet"), nav = $("#steps");
+    const focused = document.activeElement?.id;
+    const scroll = scroller().scrollTop;
+    main.textContent = "";
+    nav.textContent = "";
+    rows.clear();
+    const scenes = sheet.scenes ?? [];
+    scenes.forEach((scene, index) => {
+      const step = "Step " + (scene.step ?? index + 1) + " of " + scenes.length;
+      const section = el("section", "scene");
+      section.dataset.scene = scene.id;
+      const head = el("header", "scene-head");
+      head.append(el("span", "eyebrow", "Clarity setup · " + step), el("h2", null, scene.title ?? scene.id));
+      section.append(head);
+      let beat = null, beatName;
+      for (const entry of scene.lines ?? []) {
+        if (!beat || entry.beat !== beatName) {
+          beatName = entry.beat;
+          beat = el("div", "beat");
+          if (beatName) beat.append(el("h3", null, beatName));
+          section.append(beat);
+        }
+        beat.append(row(entry));
+      }
+      main.append(section);
+
+      const jump = el("button", "step");
+      jump.type = "button";
+      jump.dataset.scene = scene.id;
+      jump.append(el("span", "n", step.toUpperCase()), el("span", "t", scene.title ?? scene.id), el("span", "c"));
+      jump.addEventListener("click", () => section.scrollIntoView({ block: "start" }));
+      nav.append(jump);
+    });
+    const none = el("p", "none", "No line matches.");
+    none.id = "none";
+    none.hidden = true;
+    main.append(none);
+
+    signature = shape(sheet);
+    filter();
+    scroller().scrollTop = scroll;
+    if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+    spy();
+  }
+
+  function row(entry) {
+    const id = entry.id;
+    const root = el("article", "line");
+    const cue = el("p", "cue", entry.when ?? "");
+    const plate = el("div", "plate");
+    const area = el("textarea");
+    area.id = "line-" + id;
+    area.rows = 1;
+    area.value = entry.text ?? "";
+    area.readOnly = !connected;
+    area.placeholder = "Clarity says nothing here.";
+    area.setAttribute("aria-label", "Clarity’s line " + id);
+    plate.append(el("span", "who", "Clarity"), area);
+    const meta = el("div", "meta");
+    const span = el("span", "span");
+    span.title = "Roughly how long the line stays up: typed at 46 characters a second, then held.";
+    const mark = el("span", "mark", "Edited");
+    const undo = el("button", "link", "Restore original");
+    undo.type = "button";
+    meta.append(el("code", null, id), span, mark, undo);
+    const warn = el("p", "warn");
+    root.append(cue, plate, meta, warn);
+
+    const r = { entry, root, area, span, mark, undo, warn };
+    rows.set(id, r);
+    area.addEventListener("input", () => edited(r));
+    area.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();   // a line is one paragraph: Enter moves on to the next line
+      step(r, event.shiftKey ? -1 : 1);
+    });
+    area.addEventListener("blur", () => { if (dirty.size) save(0); });
+    undo.addEventListener("click", () => restore(r));
+    paint(r);
+    return root;
+  }
+
+  function edited(r) {
+    let text = r.area.value;
+    if (/[\r\n]/.test(text)) {   // pasted paragraphs become one line
+      text = text.replace(/\s*[\r\n]+\s*/g, " ");
+      r.area.value = text;
+    }
+    r.entry.text = text;
+    grow(r.area);
+    paint(r);
+    tally();
+    if (!connected) return;
+    dirty.set(r.entry.id, text);
+    save();
+  }
+
+  function restore(r) {
+    const original = baseline.get(r.entry.id);
+    if (original === undefined || !connected) return;
+    r.area.focus();
+    r.area.select();
+    let typed = false;
+    try { typed = document.execCommand("insertText", false, original); } catch { typed = false; }   // keeps Undo working
+    if (!typed || r.area.value !== original) r.area.value = original;
+    edited(r);
+  }
+
+  function step(r, direction) {
+    const visible = [...rows.values()].filter((other) => !other.root.hidden);
+    const next = visible[visible.indexOf(r) + direction];
+    if (!next) return;
+    next.area.focus();
+    next.area.setSelectionRange(next.area.value.length, next.area.value.length);
+  }
+
+  /** How long the game keeps a line up, from its own rules: 46 characters a second, a breath at punctuation, then a hold. */
+  function seconds(text) {
+    const shown = text.replace(/\[\[(.+?)\]\]/g, "$1").replace(/<[^>]*>/g, "");
+    const count = shown.length;
+    const inner = shown.slice(0, Math.max(0, count - 2));
+    const breaths = (inner.match(/[,;]/g)?.length ?? 0) * 0.09 + (inner.match(/[.?!—…]/g)?.length ?? 0) * 0.24;
+    return count / 46 + breaths + Math.min(5.5, Math.max(1.5, 0.95 + 0.04 * count));
+  }
+
+  function paint(r) {
+    const text = r.entry.text ?? "";
+    const original = baseline.get(r.entry.id);
+    const changed = original !== undefined && text !== original;
+    r.root.classList.toggle("is-edited", changed);
+    r.mark.hidden = !changed;
+    r.undo.hidden = !changed || !connected;
+    r.span.textContent = text.trim() ? "about " + seconds(text).toFixed(1) + " s on screen" : "";
+    r.span.hidden = !text.trim();
+    const notes = [];
+    if (!text.trim()) notes.push("Empty, so Clarity skips this line.");
+    for (const key of new Set((original ?? "").match(/\{[a-z]+\}/g) ?? []))
+      if (!text.includes(key)) notes.push("This line has lost " + key + ", which the game fills in as she speaks.");
+    r.warn.textContent = notes.join(" ");
+    r.warn.hidden = notes.length === 0;
+  }
+
+  function grow(area) {
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+  }
+  function growAll() { for (const r of rows.values()) if (!r.root.hidden) grow(r.area); }
+
+  function tally() {
+    let lines = 0, changed = 0;
+    for (const scene of sheet.scenes ?? []) {
+      let here = 0, hereChanged = 0;
+      for (const line of scene.lines ?? []) {
+        here++;
+        const original = baseline.get(line.id);
+        if (original !== undefined && (line.text ?? "") !== original) hereChanged++;
+      }
+      lines += here;
+      changed += hereChanged;
+      const count = $('.step[data-scene="' + CSS.escape(scene.id) + '"] .c');
+      if (count) {
+        count.textContent = here + (here === 1 ? " line" : " lines");
+        if (hereChanged) {
+          const b = el("b", null, hereChanged + " edited");
+          count.append(" · ", b);
+        }
+      }
+    }
+    $("#tally").textContent = lines + " lines" + (changed ? " · " + changed + " edited" : "");
+  }
+
+  function filter() {
+    const query = $("#search").value.trim().toLowerCase();
+    const only = $("#only-edited").checked;
+    let shown = 0;
+    for (const r of rows.values()) {
+      const e = r.entry;
+      const hay = ((e.text ?? "") + "\n" + e.id + "\n" + (e.when ?? "") + "\n" + (e.beat ?? "")).toLowerCase();
+      const keep = (!query || hay.includes(query)) && (!only || r.root.classList.contains("is-edited"));
+      r.root.hidden = !keep;
+      if (keep) shown++;
+    }
+    for (const beat of $$(".beat")) beat.hidden = !$(".line:not([hidden])", beat);
+    for (const scene of $$(".scene")) scene.hidden = !$(".line:not([hidden])", scene);
+    const none = $("#none");
+    if (none) none.hidden = shown > 0;
+    growAll();
+    tally();
+  }
+
+  /** Marks the step whose lines are at the top of the sheet. */
+  function spy() {
+    const paged = scroller() !== $("#sheet");
+    const top = (paged ? $("#steps").getBoundingClientRect().bottom : $("#sheet").getBoundingClientRect().top) + 96;
+    const scenes = $$(".scene:not([hidden])");
+    let current = scenes[0] ?? null;
+    for (const scene of scenes) if (scene.getBoundingClientRect().top <= top) current = scene;
+    for (const button of $$(".step")) button.setAttribute("aria-current", String(!!current && button.dataset.scene === current.dataset.scene));
+  }
+
+  // ---------------------------------------------------------------- what the page says about itself
+
+  function status(state, text) {
+    const pill = $("#status");
+    pill.dataset.state = state;
+    pill.textContent = text;
+  }
+
+  function notice(tag, kind, text, actions = [], field = null) {
+    const box = $("#notice");
+    box.textContent = "";
+    noticeTag = tag ?? "";
+    box.hidden = !tag;
+    if (!tag) return;
+    box.dataset.kind = kind;
+    box.append(el("p", null, text));
+    if (field) {
+      const form = el("form");
+      const input = el("input");
+      input.id = "project";
+      input.type = "text";
+      input.value = field.value;
+      input.spellcheck = false;
+      input.autocomplete = "off";
+      input.setAttribute("aria-label", "Project folder");
+      const go = el("button", "btn", field.label);
+      go.type = "submit";
+      form.append(input, go);
+      form.addEventListener("submit", (event) => { event.preventDefault(); field.run(input.value.trim()); });
+      box.append(form);
+    }
+    for (const action of actions) {
+      const button = el("button", action.quiet ? "btn quiet" : "btn", action.label);
+      button.type = "button";
+      button.addEventListener("click", () => action.run());
+      box.append(button);
+    }
+  }
+
+  const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const code = (error) => String(error?.message ?? error).split(":")[0].trim();
+  const filePath = () => project.replace(/[\\/]+$/, "") + "/" + SCRIPT;
+
+  function where() {
+    const box = $("#where");
+    box.textContent = "";
+    box.hidden = !fs;
+    if (!fs) return;
+    const change = el("button", "link", "Change");
+    change.type = "button";
+    change.addEventListener("click", askFolder);
+    box.append("Project folder", el("code", null, project), change);
+  }
+
+  function askFolder(reason) {
+    notice("folder", typeof reason === "string" ? "warn" : "info",
+      typeof reason === "string" ? reason : "Which folder is the Unity project in? The script is " + SCRIPT + " inside it.",
+      typeof reason === "string" ? [] : [{ label: "Cancel", quiet: true, run: () => notice(null) }],
+      { value: project, label: "Use this folder", run: (value) => {
+        if (!value) return;
+        project = value;
+        remember.set(STORE, project);
+        where();
+        open();
+      } });
+    $("#project")?.focus();
+  }
+
+  // ---------------------------------------------------------------- the file
+
+  function parse(raw) {
+    const bom = raw.charCodeAt(0) === 0xFEFF;
+    const body = bom ? raw.slice(1) : raw;
+    const data = JSON.parse(body);
+    if (!data || !Array.isArray(data.scenes)) throw new Error("EFORMAT: the file has no list of scenes");
+    return { data, raw, bom, crlf: body.includes("\r\n") };
+  }
+
+  /** The file as the game project keeps it: two-space JSON, the line endings and byte-order mark it came with. */
+  function serialize(disk) {
+    let out = JSON.stringify(disk.data, null, 2) + "\n";
+    if (disk.crlf) out = out.replace(/\n/g, "\r\n");
+    return (disk.bom ? "\uFEFF" : "") + out;
+  }
+
+  const mtime = async () => (await fs.stat(filePath())).mtimeMs;
+
+  /** Puts what the file says on screen, with anything typed here and not yet saved laid over it. */
+  function adopt(disk) {
+    for (const scene of disk.data.scenes) for (const line of scene.lines ?? [])
+      if (dirty.has(line.id)) line.text = dirty.get(line.id);
+    sheet = disk.data;
+    if (shape(sheet) !== signature) { render(); return; }
+    for (const scene of sheet.scenes) for (const line of scene.lines ?? []) {
+      const r = rows.get(line.id);
+      if (!r) continue;
+      r.entry = line;
+      if (r.area.value !== (line.text ?? "")) { r.area.value = line.text ?? ""; grow(r.area); }
+      paint(r);
+    }
+    tally();
+  }
+
+  function lock(readOnly) {
+    for (const r of rows.values()) { r.area.readOnly = readOnly; paint(r); }
+  }
+
+  async function open() {
+    if (busy) return;
+    busy = true;
+    clearInterval(watchTimer);
+    status("busy", "Opening");
+    try {
+      const disk = parse(await fs.readFile(filePath(), "utf8"));
+      lastMtime = await mtime();
+      connected = true;
+      failed = false;
+      dirty.clear();
+      adopt(disk);
+      lock(false);
+      notice(null);
+      status("live", "Live");
+      watchTimer = setInterval(watch, 1500);
+    } catch (error) {
+      connected = false;
+      lock(true);
+      explain(error, open, "opened");
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Says what went wrong with the file. `doing` is what was being tried: "opened", "saved" or "read". */
+  function explain(error, retry, doing) {
+    const what = code(error);
+    status("error", doing === "saved" ? "Not saved" : connected ? "File unreadable" : "Not connected");
+    if (what === "ENOENT") return askFolder("There is no " + SCRIPT + " in " + project + ". Point this at the Unity project’s folder.");
+    if (what === "EPERM") return access();
+    const message = error instanceof SyntaxError || what === "EFORMAT"
+      ? "Clarity.json can’t be read as it stands (" + (error.message ?? error) + "). Mend or restore the file. What you typed here is kept and is saved as soon as the file reads again."
+      : "The script file couldn’t be " + doing + ": " + (error?.message ?? error);
+    notice("file", "warn", message, [{ label: "Try again", run: retry }]);
+  }
+
+  function save(delay = 350) {
+    clearTimeout(saveTimer);
+    if (!failed) status("busy", "Saving");
+    saveTimer = setTimeout(flush, delay);
+  }
+
+  /** Writes what was typed into the file as it is on disk now, so a change made there in the meantime is kept. */
+  async function flush() {
+    clearTimeout(saveTimer);
+    if (!connected || dirty.size === 0) return;
+    if (busy) { saveTimer = setTimeout(flush, 200); return; }
+    busy = true;
+    const pending = new Map(dirty);
+    try {
+      const disk = parse(await fs.readFile(filePath(), "utf8"));
+      for (const scene of disk.data.scenes) for (const line of scene.lines ?? [])
+        if (pending.has(line.id)) line.text = pending.get(line.id);
+      const out = serialize(disk);
+      if (out !== disk.raw) await fs.writeFile(filePath(), out, "utf8");
+      for (const [id, text] of pending) if (dirty.get(id) === text) dirty.delete(id);
+      lastMtime = await mtime();
+      adopt(disk);
+      failed = false;
+      if (noticeTag === "file") notice(null);
+      status("live", "Saved " + clock());
+    } catch (error) {
+      failed = true;
+      explain(error, flush, "saved");
+    } finally {
+      busy = false;
+      if (dirty.size && !failed) save(150);
+    }
+  }
+
+  /** Picks up a change made to the file somewhere else, and tries again after a save that did not go through. */
+  async function watch() {
+    if (!connected || busy || document.visibilityState !== "visible") return;
+    if (dirty.size) { if (failed) flush(); return; }
+    busy = true;
+    try {
+      const now = await mtime();
+      if (now !== lastMtime) {
+        lastMtime = now;   // a file that will not read is not asked again until it changes
+        const disk = parse(await fs.readFile(filePath(), "utf8"));
+        adopt(disk);
+        if (noticeTag === "file") notice(null);
+        status("live", "Reloaded " + clock());
+      }
+    } catch (error) {
+      if (code(error) === "ENOENT" || code(error) === "EPERM") { connected = false; lock(true); clearInterval(watchTimer); }
+      explain(error, open, "read");
+    } finally {
+      busy = false;
+    }
+  }
+
+  // ---------------------------------------------------------------- the desktop app
+
+  /** Asks for nothing by itself: it reads where permission stands and offers the next step. */
+  async function access() {
+    let state = "unavailable";
+    try { state = await desktop.permissions.state("full-access"); } catch { state = "unavailable"; }
+    if (state === "granted") return open();
+    status("error", "Not connected");
+    if (state === "prompt")
+      return notice("access", "info",
+        "Clarity’s lines are kept in one file in the Unity project. Claude will ask whether this app may use your files; it reads and saves that one file, " + SCRIPT + ".",
+        [{ label: "Allow file access", run: async () => {
+          try { await desktop.permissions.request(["full-access"]); } catch (error) { console.error(error); }
+          access();
+        } }]);
+    if (state === "denied")
+      return notice("access", "warn", "File access is turned off for this app, so it can’t open the script.",
+        [{ label: "Open permissions", run: async () => {
+          try { await desktop.permissions.manage(); } catch (error) { console.error(error); }
+          access();
+        } }]);
+    notice("access", "warn", "File access isn’t available in this window yet.", [{ label: "Try again", run: access }]);
+  }
+
+  /** Outside the app there is nothing to save to: the page is a copy to read, with a way into the app. */
+  function offer(state) {
+    if (state === "opened" || state === "cancelled") return;
+    const canOpen = state === "installed" && typeof desktop?.install?.open === "function";
+    const copy = "This is a copy of the script as it stood when the page was published, to read. ";
+    if (state === "available" || canOpen)
+      return notice("install", "info",
+        copy + (canOpen ? "Open the app to edit her lines while the game runs." : "Install the page as an app to edit her lines while the game runs."),
+        [{ label: canOpen ? "Open the app" : "Install as app", run: () => desktop.install[canOpen ? "open" : "request"]().then(offer, (error) => { console.error(error); offer("failed"); }) }]);
+    if (state === "installed")
+      return notice("install", "info", copy + "The app is installed: open Clarity’s Lines from your apps to edit her lines while the game runs.");
+    if (state === "failed")
+      return notice("install", "warn", copy + "The app didn’t install. Try Install as app from this page’s menu in the Claude desktop app.");
+    notice("install", "info", copy + "Editing works only in this page’s desktop app: install it from the Claude desktop app, then open it from your apps.");
+  }
+
+  /** The app's own icon: a subtitle plate under Clarity's light. */
+  function icon() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    const g = canvas.getContext("2d");
+    const box = (color, x, y, w, h, r) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    box("#F3F7F8", 8, 8, 240, 240, 54);
+    g.fillStyle = "#0F8F86";
+    g.beginPath(); g.arc(128, 62, 17, 0, Math.PI * 2); g.fill();
+    box("#0D1217", 34, 102, 188, 112, 22);
+    box("#45DCCB", 56, 124, 62, 11, 5.5);
+    box("#F3F7F8", 56, 149, 144, 13, 6.5);
+    box("#F3F7F8", 56, 176, 98, 13, 6.5);
+    return canvas.toDataURL("image/png");
+  }
+
+  // ---------------------------------------------------------------- start
+
+  render();
+  document.fonts?.ready.then(growAll);
+  let resizing = 0;
+  window.addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(growAll, 150); });
+  window.addEventListener("focus", () => { if (connected) watch(); });
+  $("#sheet").addEventListener("scroll", spy, { passive: true });
+  window.addEventListener("scroll", spy, { passive: true });
+  $("#search").addEventListener("input", filter);
+  $("#only-edited").addEventListener("change", filter);
+
+  try { desktop = (await window.claude?.use?.("desktop")) ?? null; } catch { desktop = null; }
+  if (desktop?.fs) {
+    fs = desktop.fs;
+    where();
+    try { desktop.app.dock.setIcon(icon()).catch(console.error); } catch (error) { console.error(error); }
+    access();
+  } else {
+    let state = "unavailable";
+    try { state = (await desktop?.install?.state()) ?? "unavailable"; } catch { state = "unavailable"; }
+    offer(state);
+  }
+</script>
+</body>
+</html>

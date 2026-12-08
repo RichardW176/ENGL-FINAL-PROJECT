@@ -82,6 +82,14 @@ namespace CleanInstall.Build
             return radii;
         }
 
+        /// <summary>Evenly spaced points along a straight length of limb.</summary>
+        static List<Vector3> Line(Vector3 from, Vector3 to, int count)
+        {
+            var points = new List<Vector3>();
+            for (int i = 0; i < count; i++) points.Add(Vector3.Lerp(from, to, i / (float)(count - 1)));
+            return points;
+        }
+
         static GameObject Avatar(List<string> log)
         {
             var skin = AvatarMat("Avatar_Skin", "7B4A2B", 0.32f, 0f, "83698F");
@@ -102,18 +110,35 @@ namespace CleanInstall.Build
                 B.P(0.186f, 1.3f), B.P(0.19f, 1.385f), B.P(0.14f, 1.44f), B.P(0.066f, 1.47f), B.P(0f, 1.475f),
             }, 4), suit, 28, false);
             torso.transform.localScale = new Vector3(1f, 1f, 0.64f);
+
+            // Limbs hang from pivots at the joints, so AvatarGait can walk her: thigh from the hip, shin from the knee,
+            // foot from the ankle; upper arm from the shoulder, forearm and hand from the elbow. Each length ends in a
+            // dome the size of the next one's start, so a joint is a ball and nothing opens up when it bends.
+            var gait = root.AddComponent<AvatarGait>();
+            gait.rig = rig;
             for (int s = -1; s <= 1; s += 2)
             {
                 string side = s < 0 ? "L" : "R";
-                var leg = Shape.Smooth(new[] { new Vector3(0.085f * s, 0.9f, 0f), new Vector3(0.092f * s, 0.5f, 0.014f), new Vector3(0.088f * s, 0.085f, -0.004f) }, 6);
-                B.Limb(rig, "Leg " + side, Vector3.zero, leg, Taper(leg.Count, 0.088f, 0.074f, 0.058f, 0.056f, 0.037f), suit, 14, false);
-                B.Orb(rig, "Foot " + side, new Vector3(0.088f * s, 0.042f, 0.05f), new Vector3(0.092f, 0.084f, 0.25f), suit, false);
-                B.Ring(rig, "Ankle " + side, new Vector3(0.088f * s, 0.1f, -0.002f), 0.037f, 0.005f, trim);
-                var arm = Shape.Smooth(new[] { new Vector3(0.178f * s, 1.39f, 0f), new Vector3(0.24f * s, 1.11f, -0.014f), new Vector3(0.262f * s, 0.84f, 0.04f) }, 6);
-                B.Limb(rig, "Arm " + side, Vector3.zero, arm, Taper(arm.Count, 0.062f, 0.05f, 0.043f, 0.04f, 0.032f), suit, 12, false);
-                B.Ring(rig, "Cuff " + side, new Vector3(0.262f * s, 0.838f, 0.04f), 0.033f, 0.006f, trim, false, new Vector3(-11f, 0f, 3f * s));
-                skinParts.Add(B.Orb(rig, "Hand " + side, new Vector3(0.267f * s, 0.762f, 0.054f), new Vector3(0.066f, 0.108f, 0.046f), skin, false, new Vector3(-10f, 0f, 0f)).GetComponent<Renderer>());
-                skinParts.Add(B.Orb(rig, "Thumb " + side, new Vector3(0.238f * s, 0.775f, 0.072f), new Vector3(0.022f, 0.052f, 0.024f), skin, false, new Vector3(-20f, 0f, 14f * s)).GetComponent<Renderer>());
+                Vector3 hipAt = new Vector3(0.085f * s, 0.9f, 0f), kneeAt = new Vector3(0.092f * s, 0.5f, 0.014f), ankleAt = new Vector3(0.088f * s, 0.085f, -0.004f);
+                var hip = B.Group(rig, "Hip " + side, hipAt);
+                var knee = B.Group(hip, "Knee " + side, kneeAt - hipAt);
+                var ankle = B.Group(knee, "Ankle " + side, ankleAt - kneeAt);
+                B.Limb(hip, "Thigh " + side, Vector3.zero, Line(Vector3.zero, kneeAt - hipAt, 7), Taper(7, 0.088f, 0.074f, 0.06f), suit, 14, false);
+                B.Limb(knee, "Shin " + side, Vector3.zero, Line(Vector3.zero, ankleAt - kneeAt, 7), Taper(7, 0.06f, 0.057f, 0.037f), suit, 14, false);
+                B.Orb(ankle, "Foot " + side, new Vector3(0f, -0.043f, 0.054f), new Vector3(0.092f, 0.084f, 0.25f), suit, false);
+                B.Ring(ankle, "Ankle Band " + side, new Vector3(0f, 0.015f, 0.002f), 0.037f, 0.005f, trim);
+
+                Vector3 shoulderAt = new Vector3(0.178f * s, 1.39f, 0f), elbowAt = new Vector3(0.24f * s, 1.11f, -0.014f), wristAt = new Vector3(0.262f * s, 0.84f, 0.04f);
+                var shoulder = B.Group(rig, "Shoulder " + side, shoulderAt);
+                var elbow = B.Group(shoulder, "Elbow " + side, elbowAt - shoulderAt);
+                B.Limb(shoulder, "Upper Arm " + side, Vector3.zero, Line(Vector3.zero, elbowAt - shoulderAt, 6), Taper(6, 0.062f, 0.05f, 0.044f), suit, 12, false);
+                B.Limb(elbow, "Forearm " + side, Vector3.zero, Line(Vector3.zero, wristAt - elbowAt, 6), Taper(6, 0.044f, 0.04f, 0.032f), suit, 12, false);
+                B.Ring(elbow, "Cuff " + side, new Vector3(0.262f * s, 0.838f, 0.04f) - elbowAt, 0.033f, 0.006f, trim, false, new Vector3(-11f, 0f, 3f * s));
+                skinParts.Add(B.Orb(elbow, "Hand " + side, new Vector3(0.267f * s, 0.762f, 0.054f) - elbowAt, new Vector3(0.066f, 0.108f, 0.046f), skin, false, new Vector3(-10f, 0f, 0f)).GetComponent<Renderer>());
+                skinParts.Add(B.Orb(elbow, "Thumb " + side, new Vector3(0.238f * s, 0.775f, 0.072f) - elbowAt, new Vector3(0.022f, 0.052f, 0.024f), skin, false, new Vector3(-20f, 0f, 14f * s)).GetComponent<Renderer>());
+
+                if (s < 0) { gait.hipL = hip; gait.kneeL = knee; gait.ankleL = ankle; gait.shoulderL = shoulder; gait.elbowL = elbow; }
+                else { gait.hipR = hip; gait.kneeR = knee; gait.ankleR = ankle; gait.shoulderR = shoulder; gait.elbowR = elbow; }
             }
             B.Box(rig, "Chest Seam", new Vector3(0f, 1.26f, 0.116f), new Vector3(0.008f, 0.22f, 0.006f), trim, false, false);
             B.Ring(rig, "Collar", new Vector3(0f, 1.466f, 0f), 0.068f, 0.007f, trim);
@@ -232,6 +257,7 @@ namespace CleanInstall.Build
             pi.holdAnchor = hold;
             pb.player = pc;
             pb.avatar = body.GetComponent<AvatarAppearance>();
+            pb.gait = body.GetComponent<AvatarGait>();
 
             PrefabUtility.SaveAsPrefabAsset(root, B.PrefabDir + "/Player.prefab");
             Object.DestroyImmediate(root);

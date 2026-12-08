@@ -13,7 +13,7 @@ namespace CleanInstall.Build
     {
         // palette
         static Material floor, wall, ceiling, trim, metal, soft, accent, lightPanel, cove, glass, doorPanel, frameLight, screen, screenGlow, white,
-            tower, towerGlow, ground, concrete, pipe, warm, mirrorMat, shutterMat, hiddenPanel, leafA, leafB, soil,
+            tower, towerGlow, ground, concrete, pipe, warm, gateGlow, dawnSky, dawnGround, mirrorMat, shutterMat, hiddenPanel, leafA, leafB, soil,
             beamMat, sunBeamMat, oculusBeamMat, gateBeamMat, warmBeamMat;
 
         const float HallHalf = 3f, HallTop = 4.2f, HallZ0 = 9.2f, HallZ1 = 63f;
@@ -171,6 +171,11 @@ namespace CleanInstall.Build
             concrete = B.Surface("X_Concrete", B.Hex("4A4744"), 0.14f, B.Pattern.Plain, Vector2.one, 0f, 0f, 0f, 0f, 0f, 0.55f, 0.8f, 0.12f);
             pipe = B.Lit("X_Pipe", B.Hex("6A5846"), 0.55f, 0.7f);
             warm = B.Glow("X_Warm", B.Hex("FFC98A"), 5f);
+            // the light at each way out: the gate's, and the morning's. The morning's sky is far off and has the
+            // facility's own haze to shine through, so it is set much brighter than the ground under her feet.
+            gateGlow = B.Glow("F_GateLight", Color.white, 4f);
+            dawnSky = B.Glow("X_DawnSky", B.Hex("FFE3BE"), 9f);
+            dawnGround = B.Glow("X_DawnGround", B.Hex("FFE3BE"), 4.2f);   // seen from down the passage it comes out as bright as the sky, so no edge shows between them
 
             mirrorMat = B.Custom("F_Mirror", "CleanInstall/Mirror");
             var portraitMat = B.Custom("F_Portrait", "Universal Render Pipeline/Unlit");
@@ -289,7 +294,15 @@ namespace CleanInstall.Build
             {
                 B.Box(r, "Cove", new Vector3(x, h - 0.04f, 4.5f), new Vector3(0.03f, 0.035f, 8.96f), cove, false, false);
                 B.Box(r, "Skirting", new Vector3(x * 1.0025f, 0.05f, 4.5f), new Vector3(0.03f, 0.04f, 9f), accent, false, false);
-                B.Box(r, "Datum", new Vector3(x, 1.02f, 4.5f), new Vector3(0.012f, 0.03f, 8.96f), trim, false, false);
+                if (x > 0f)
+                {
+                    B.Box(r, "Datum", new Vector3(x, 1.02f, 4.5f), new Vector3(0.012f, 0.03f, 8.96f), trim, false, false);
+                    continue;
+                }
+                // on the left wall the line stops either side of the mirror's frame (1.64 m wide, centred on z = 4.5)
+                const float before = 4.5f - 0.83f, after = 4.5f + 0.83f;
+                B.Box(r, "Datum A", new Vector3(x, 1.02f, (0.02f + before) * 0.5f), new Vector3(0.012f, 0.03f, before - 0.02f), trim, false, false);
+                B.Box(r, "Datum B", new Vector3(x, 1.02f, (after + 8.98f) * 0.5f), new Vector3(0.012f, 0.03f, 8.98f - after), trim, false, false);
             }
             B.Motes(r, "Motes", new Vector3(0f, 1.9f, 4.5f), new Vector3(7f, 3.2f, 8f), 60, new Color(0.9f, 1f, 1f, 0.5f));
 
@@ -369,6 +382,8 @@ namespace CleanInstall.Build
             float len = HallZ1 - HallZ0, mid = (HallZ0 + HallZ1) * 0.5f;
             B.Box(hgroup, "Floor", new Vector3(0f, -0.1f, mid), new Vector3(6.4f, 0.2f, len), floor);
             B.Box(hgroup, "Ceiling", new Vector3(0f, HallTop + 0.1f, mid), new Vector3(6.4f, 0.2f, len), ceiling, true, true);
+            // the intake room behind is lower than the hall: close the strip between its ceiling and this one
+            WallZ(hgroup, "Wall Start Top", HallZ0, -3.2f, 3.2f, 3.8f, HallTop + 0.1f, wall);
 
             // left wall, broken by the three memory doors
             float zPrev = HallZ0;
@@ -407,7 +422,14 @@ namespace CleanInstall.Build
             WallX(hgroup, "Wall R Pier End", 3.1f, zp, HallZ1, 0.9f, 3.3f, wall);
 
             // floor-level light lines along both walls, and a white line where the walls meet the ceiling
-            strips.Add(B.Box(hgroup, "Strip L", new Vector3(-2.985f, 0.05f, mid), new Vector3(0.03f, 0.04f, len), accent, false, false).GetComponent<Renderer>());
+            // (the left one stops inside each door's frame instead of running across the threshold)
+            float stripFrom = HallZ0;
+            for (int i = 0; i <= 3; i++)
+            {
+                float stripTo = i < 3 ? DoorZ[i] - 0.84f : HallZ1;
+                strips.Add(B.Box(hgroup, "Strip L " + i, new Vector3(-2.985f, 0.05f, (stripFrom + stripTo) * 0.5f), new Vector3(0.03f, 0.04f, stripTo - stripFrom), accent, false, false).GetComponent<Renderer>());
+                if (i < 3) stripFrom = DoorZ[i] + 0.84f;
+            }
             strips.Add(B.Box(hgroup, "Strip R", new Vector3(2.985f, 0.05f, mid), new Vector3(0.03f, 0.04f, len), accent, false, false).GetComponent<Renderer>());
             B.Box(hgroup, "Cove L", new Vector3(-2.975f, HallTop - 0.04f, mid), new Vector3(0.03f, 0.035f, len), cove, false, false);
             B.Box(hgroup, "Cove R", new Vector3(2.975f, HallTop - 0.04f, mid), new Vector3(0.03f, 0.035f, len), cove, false, false);
@@ -418,17 +440,21 @@ namespace CleanInstall.Build
             for (float z = 15f; z <= 57.5f; z += 6f)
             {
                 B.RBox(hgroup, "Rib", new Vector3(0f, HallTop - 0.13f, z), new Vector3(6f, 0.26f, 0.3f), soft, false, true, radius: 0.03f);
-                bool door = false, window = false;
-                foreach (float d in DoorZ) door |= Mathf.Abs(d - z) < 1.2f;
+                bool door = false, window = false, plaque = false;
+                foreach (float d in DoorZ)
+                {
+                    door |= Mathf.Abs(d - z) < 1.2f;
+                    plaque |= z > d + 0.9f && z < d + 2.6f;   // each door's plaque hangs on the wall just past it
+                }
                 for (int i = 0; i < 3; i++) window |= z > WindowZ0[i] - 0.3f && z < WindowZ1[i] + 0.3f;
-                if (!door) B.RBox(hgroup, "Pilaster L", new Vector3(-2.95f, HallTop * 0.5f, z), new Vector3(0.1f, HallTop, 0.3f), soft, false, true, radius: 0.03f);
+                if (!door && !plaque) B.RBox(hgroup, "Pilaster L", new Vector3(-2.95f, HallTop * 0.5f, z), new Vector3(0.1f, HallTop, 0.3f), soft, false, true, radius: 0.03f);
                 if (!window && !door) B.RBox(hgroup, "Pilaster R", new Vector3(2.95f, HallTop * 0.5f, z), new Vector3(0.1f, HallTop, 0.3f), soft, false, true, radius: 0.03f);
             }
 
             // green things between the windows, and dust in the light
             Planter(hgroup, new Vector3(2.72f, 0f, 24.4f), 11);
             Planter(hgroup, new Vector3(2.72f, 0f, 40.4f), 23);
-            Planter(hgroup, new Vector3(2.72f, 0f, 56.2f), 37);
+            Planter(hgroup, new Vector3(2.72f, 0f, 55.6f), 37);   // clear of the last screen on one side and the last pilaster on the other
             for (int i = 0; i < 3; i++)
                 B.Motes(hgroup, "Motes " + i, new Vector3(0.4f, 1.8f, 18f + i * 18f), new Vector3(5.2f, 3.4f, 17f), 90, new Color(1f, 0.97f, 0.9f, 0.55f));
 
@@ -592,18 +618,30 @@ namespace CleanInstall.Build
             B.Box(r, "Gate Line T", new Vector3(0f, 5.06f, z1 - 0.09f), new Vector3(4.15f, 0.03f, 0.02f), accent, false, false);
             level.gateText = B.Text(r, "Gate Text", "RELEASE", new Vector3(0f, 5.52f, z1 - 0.02f), Vector3.zero, 4.2f, B.Hex("5A6A75"), FontKind.Sans, 8f, 0.7f, TextAlignmentOptions.Center, 60f);
 
-            // what waits beyond the gate: only light, and it pours out into the hall
+            // what waits beyond the gate: only light. It pours out into the hall, and she can walk on into it
             var beyond = B.Group(r, "Beyond", new Vector3(0f, 0f, z1 + 0.3f));
-            B.Box(beyond, "Floor", new Vector3(0f, -0.1f, 3f), new Vector3(4.4f, 0.2f, 6f), white, true, false);
-            B.Box(beyond, "Back", new Vector3(0f, 2.5f, 6f), new Vector3(4.4f, 5.2f, 0.1f), white, true, false);
-            B.Box(beyond, "Left", new Vector3(-2.2f, 2.5f, 3f), new Vector3(0.1f, 5.2f, 6f), white, true, false);
-            B.Box(beyond, "Right", new Vector3(2.2f, 2.5f, 3f), new Vector3(0.1f, 5.2f, 6f), white, true, false);
-            B.Box(beyond, "Top", new Vector3(0f, 5.1f, 3f), new Vector3(4.4f, 0.1f, 6f), white, false, false);
+            LightRoom(beyond, gateGlow, gateGlow, 20f, 22f, 14f, 4.3f, 5.05f, 0.1f);
             B.PointLight(beyond, "Beyond Light", new Vector3(0f, 2.6f, 1.2f), Color.white, 40f, 22f);
             B.Volume(beyond, "Gate Beam", new Vector3(0f, 2.55f, -4.2f), new Vector3(4.6f, 11f, 5.3f), gateBeamMat, new Vector3(90f, 0f, 0f));
+            // in there the air itself is white, and it reaches back into the hall: the last few metres to the gate
+            // whiten as she walks them, and by the gate there is nothing left to see but light
+            B.AirZone(beyond, "Beyond Air", new Vector3(0f, 7f, 11f), new Vector3(40f, 14f, 22f), 6f, level.air.settings, s =>
+            {
+                s.hazeColor = new Color(4f, 4f, 4f);   // (bright enough to come out of the tone curve as plain white, which is what the screen then fades to)
+                s.hazeDensity = 0.5f;
+                s.hazeMax = 1f;
+                s.hazeStart = 0f;
+                s.farColor = s.hazeColor;
+                s.farDensity = 0.05f;
+                s.mistDensity = 0f;
+                s.sunColor = Color.black;
+                s.skyAmount = 1f;
+                s.skyFalloff = 0f;
+                s.lampScatter = 0f;
+            });
             level.gateLight = beyond.gameObject;
             beyond.gameObject.SetActive(false);
-            level.gateThreshold = B.Point(level.transform, "Gate Threshold", new Vector3(0f, 0f, z1 + 1.6f));
+            level.gateThreshold = B.Point(level.transform, "Gate Threshold", new Vector3(0f, 0f, z1 + 0.3f));
 
             // the terminal, on a stepped dais under the oculus
             var term = B.Group(r, "Release Terminal", new Vector3(0f, 0f, 71.2f));
@@ -677,7 +715,29 @@ namespace CleanInstall.Build
             B.Box(pass, "Ceiling", new Vector3(-pl * 0.5f, 2.7f, 0f), new Vector3(pl, 0.2f, 2.2f), concrete, true, false);
             B.Box(pass, "Wall A", new Vector3(-pl * 0.5f, 1.3f, -1.15f), new Vector3(pl, 2.8f, 0.2f), concrete);
             B.Box(pass, "Wall B", new Vector3(-pl * 0.5f, 1.3f, 1.15f), new Vector3(pl, 2.8f, 0.2f), concrete);
-            B.Box(pass, "End Glow", new Vector3(-pl - 0.05f, 1.3f, 0f), new Vector3(0.1f, 2.6f, 2.2f), warm, true, false);
+            // it has no end wall. Where the concrete stops there is morning, and room to keep walking into it
+            var dawn = B.Group(pass, "Dawn", new Vector3(-pl, 0f, 0f));
+            dawn.localRotation = Quaternion.Euler(0f, -90f, 0f);   // its +Z runs on out of the passage
+            LightRoom(dawn, dawnSky, dawnGround, 150f, 220f, 60f, 2.5f, 2.8f);
+            // The morning reaches back down the passage: its air thickens into light over the last ten metres, so
+            // the concrete is already going gold before she is out of it. The colour is the one the screen fades
+            // to at the end. (The level greys all the air when the facility goes dark: it is set against that.)
+            Color grey = FacilityLevel.DarkAir;
+            var morning = new Color(2.6f / grey.r, 1.55f / grey.g, 0.7f / grey.b);
+            B.AirZone(dawn, "Dawn Air", new Vector3(0f, 30f, 110f), new Vector3(300f, 60f, 220f), 10f, level.air.settings, s =>
+            {
+                s.hazeColor = morning;
+                s.hazeDensity = 0.4f;
+                s.hazeMax = 1f;
+                s.hazeStart = 0f;
+                s.farColor = morning;
+                s.farDensity = 0.05f;
+                s.mistDensity = 0f;
+                s.sunColor = Color.black;
+                s.skyAmount = 1f;
+                s.skyFalloff = 0f;
+                s.lampScatter = 0.004f;
+            }, 1);   // over the passage's own air, where the two overlap
             B.Pipe(pass, "Pipe A", new Vector3(0f, 2.4f, -0.8f), new[] { new Vector3(-0.1f, 0f, 0f), new Vector3(-pl + 0.1f, 0f, 0f) }, 0.06f, pipe, 10);
             B.Pipe(pass, "Pipe B", new Vector3(0f, 2.25f, 0.85f), new[] { new Vector3(-0.1f, 0f, 0f), new Vector3(-pl + 0.1f, 0f, 0f) }, 0.035f, pipe, 8);
             // a third pipe that drops down the wall and runs along the floor edge
@@ -723,7 +783,34 @@ namespace CleanInstall.Build
             level.exitPassage = pass.gameObject;
             pass.gameObject.SetActive(false);
             level.exitEntrance = B.Point(level.transform, "Exit Entrance", new Vector3(-6.9f, 0f, ez));
-            level.exitThreshold = B.Point(level.transform, "Exit Threshold", new Vector3(-6.2f - pl + 1.6f, 0f, ez));
+            level.exitThreshold = B.Point(level.transform, "Exit Threshold", new Vector3(-6.2f - pl, 0f, ez), -90f);
+        }
+
+        /// <summary>
+        /// A space of nothing but light, entered through an opening at the group's origin and running on along its
+        /// +Z. The walls glow and are drawn from the inside only, so none of it shows from anywhere else; they stand
+        /// further off than she can walk before the screen has gone the same colour, so there is nothing in it to
+        /// walk into. <paramref name="sill"/> carries the ground back under the opening itself.
+        /// </summary>
+        static void LightRoom(Transform room, Material glow, Material groundGlow, float halfWidth, float depth, float height, float mouthWidth, float mouthHeight, float sill = 0f)
+        {
+            float w = halfWidth, mw = mouthWidth * 0.5f, mid = (depth - sill) * 0.5f;
+            B.Quad(room, "Ground", new Vector3(0f, 0f, mid), new Vector2(w * 2f, depth + sill), groundGlow, new Vector3(90f, 0f, 0f));
+            B.Quad(room, "Far", new Vector3(0f, height * 0.5f, depth), new Vector2(w * 2f, height), glow);
+            B.Quad(room, "Left", new Vector3(-w, height * 0.5f, depth * 0.5f), new Vector2(depth, height), glow, new Vector3(0f, -90f, 0f));
+            B.Quad(room, "Right", new Vector3(w, height * 0.5f, depth * 0.5f), new Vector2(depth, height), glow, new Vector3(0f, 90f, 0f));
+            B.Quad(room, "Top", new Vector3(0f, height, depth * 0.5f), new Vector2(w * 2f, depth), glow, new Vector3(-90f, 0f, 0f));
+            // the wall she came through, lost in the same light
+            B.Quad(room, "Near L", new Vector3(-(w + mw) * 0.5f, height * 0.5f, 0f), new Vector2(w - mw, height), glow, new Vector3(0f, 180f, 0f));
+            B.Quad(room, "Near R", new Vector3((w + mw) * 0.5f, height * 0.5f, 0f), new Vector2(w - mw, height), glow, new Vector3(0f, 180f, 0f));
+            B.Quad(room, "Near Top", new Vector3(0f, (height + mouthHeight) * 0.5f, 0f), new Vector2(mouthWidth, height - mouthHeight), glow, new Vector3(0f, 180f, 0f));
+
+            B.Blocker(room, "Ground Collider", new Vector3(0f, -0.5f, mid), new Vector3(w * 2f, 1f, depth + sill));
+            B.Blocker(room, "Far Collider", new Vector3(0f, height * 0.5f, depth + 0.5f), new Vector3(w * 2f, height, 1f));
+            B.Blocker(room, "Left Collider", new Vector3(-w - 0.5f, height * 0.5f, depth * 0.5f), new Vector3(1f, height, depth));
+            B.Blocker(room, "Right Collider", new Vector3(w + 0.5f, height * 0.5f, depth * 0.5f), new Vector3(1f, height, depth));
+            B.Blocker(room, "Near L Collider", new Vector3(-(w + mw) * 0.5f, height * 0.5f, -0.5f), new Vector3(w - mw, height, 1f));
+            B.Blocker(room, "Near R Collider", new Vector3((w + mw) * 0.5f, height * 0.5f, -0.5f), new Vector3(w - mw, height, 1f));
         }
 
         // ------------------------------------------------------------------ the city outside
@@ -740,15 +827,18 @@ namespace CleanInstall.Build
                 float hgt = 34f + (float)rng.NextDouble() * 96f * Mathf.Clamp01(x / 120f + 0.3f);
                 // each tower steps in once or twice on the way up, and some carry a mast
                 int tiers = 1 + rng.Next(3);
+                // nothing stands where the light beyond the gate is (see Release): a tower there would show inside it
+                bool inTheLight = x - w * 0.5f < 22f && z + d * 0.5f > 77f && z - d * 0.5f < 104f;
                 float baseY = -25.5f, remaining = hgt;
                 for (int t = 0; t < tiers; t++)
                 {
                     float part = t == tiers - 1 ? remaining : remaining * (0.5f + (float)rng.NextDouble() * 0.2f);
                     float shrink = 1f - t * 0.22f;
-                    B.Box(city, "Tower " + i + "." + t, new Vector3(x, baseY + part * 0.5f, z), new Vector3(w * shrink, part, d * shrink), tower, false, false);
+                    if (!inTheLight) B.Box(city, "Tower " + i + "." + t, new Vector3(x, baseY + part * 0.5f, z), new Vector3(w * shrink, part, d * shrink), tower, false, false);
                     baseY += part;
                     remaining -= part;
                 }
+                if (inTheLight) continue;
                 if (i % 4 == 0) B.Box(city, "Mast " + i, new Vector3(x, baseY + 6f, z), new Vector3(0.5f, 12f, 0.5f), tower, false, false);
                 if (i % 3 == 0)
                     B.Box(city, "Tower Line " + i, new Vector3(x - w * 0.5f - 0.05f, -25.5f + hgt * 0.45f, z), new Vector3(0.12f, hgt * 0.85f, 0.5f), towerGlow, false, false);
