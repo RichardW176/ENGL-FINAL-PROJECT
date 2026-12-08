@@ -72,6 +72,36 @@ namespace CleanInstall
             return Vector3.Angle(cam.forward, worldPoint - cam.position) <= degrees;
         }
 
+        // ------------------------------------------------------------------ scripted beats
+        // A stretch in which the level has her: between BeginScripted and EndScripted she cannot walk, look or
+        // use anything, and the camera is put where the script wants it and held there for as long as each step
+        // lasts.
+        //
+        //     BeginScripted();
+        //     yield return LookAt(thing.position);     // the camera turns to it, and stays
+        //     yield return Clarity("some.line");       // ...for as long as this takes
+        //     yield return LookAt(nextThing.position);
+        //     yield return Clarity("another.line");
+        //     EndScripted();                           // she has her hands back
+
+        /// <summary>Takes walking, looking and interaction away from the player.</summary>
+        protected void BeginScripted()
+        {
+            Player.SetControl(false, false);
+            G.Interactor.Locked = true;
+        }
+
+        /// <summary>Turns the camera to a point and holds it there. Waits until the camera has arrived.</summary>
+        protected IEnumerator LookAt(Vector3 worldPoint, float seconds = 1.4f) => Player.LookAt(worldPoint, seconds);
+
+        /// <summary>Lets go of the camera and gives everything back.</summary>
+        protected void EndScripted()
+        {
+            Player.ReleaseLook();
+            Player.SetControl(true, true);
+            G.Interactor.Locked = false;
+        }
+
         /// <summary>Standard title card for a memory level.</summary>
         protected IEnumerator MemoryCard(MemoryId id)
         {

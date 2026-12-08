@@ -104,6 +104,32 @@ as it stood when the page was published, and `script-first-draft` holds the firs
 rewritten since the script was first drafted, which is what “Edited” and “Restore original” go by. Refresh
 both from the file before publishing the page again.
 
+Without installing anything, `Tools/ClarityEditor/serve.ps1` serves the same page on this computer and saves
+into the file the same way:
+
+    powershell -ExecutionPolicy Bypass -File Tools\ClarityEditor\serve.ps1
+
+then open http://localhost:5180/ and leave the window running while editing. It answers this computer only,
+reads and saves nothing but `Clarity.json`, and refuses a save that is not her script.
+`.claude/launch.json` names it `clarity-editor`, which is how Claude Code opens it in its Browser pane.
+
+## Scripted camera beats
+
+A level can take the player's hands off the controls and show them something. Between `BeginScripted()` and
+`EndScripted()` (both in `LevelBase`) she cannot walk, look or use anything; `yield return LookAt(point)`
+turns the camera to a point and holds it there until the next `LookAt` or the end, so whatever the script
+yields on next (a line of Clarity's, a wait) is how long the camera stays. `Player.WalkTo(point)` walks her to
+a spot meanwhile, and `Player.HoldLookOn(point)` starts a turn without waiting for it. `HallTour` in
+`FacilityLevel` is the example: on first stepping into the hall she is walked to the middle and shown the
+city, the far end and door 01 in turn, and only then does the door open to her.
+
+Every stretch of the hall works this way. Coming out of a memory she is held on what Clarity's reaction is
+about (the screen across the hall, or the far end), let go to walk on, and stopped again two metres short of
+the middle of the hall in front of the next door to be shown it (`HallAfter`, `ShowDoor`). In the release hall
+she ends up held on the release form before it is hers to walk to (`ReleaseTour`). For those stages `Prepare`
+takes the controls, so the hold starts before the fade-in has cleared. All of it is skipped when
+`Game.DevFast` is set, which is what the automated playthroughs use.
+
 ## Jumping around while testing
 
 `Game` starts itself in whichever scene is played, so pressing Play in a memory scene starts that level.

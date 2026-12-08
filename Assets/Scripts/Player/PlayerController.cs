@@ -33,7 +33,19 @@ namespace CleanInstall
         // scripted turn
         Coroutine turnRoutine;
 
+        // scripted look: the camera is turned to a point and held on it
+        bool lookHeld;
+        Vector3 lookPoint;
+        float lookTime = 0.4f, lookYawVelocity, lookPitchVelocity;
+
+        // scripted walk
+        bool walking;
+        Vector3 walkPoint;
+        float walkPace = 1f;
+
         public bool InFocus => focusView != null;
+        /// <summary>True while a level script is holding the camera on something.</summary>
+        public bool LookHeld => lookHeld;
         public float FocusBlend => focusBlend;
         public float Yaw => yaw;
         public float Pitch => pitch;
@@ -86,6 +98,8 @@ namespace CleanInstall
             pitch = pitchDegrees;
             planarVelocity = Vector3.zero;
             verticalVelocity = 0f;
+            walking = false;
+            ReleaseLook();
             ApplyLook();
         }
 
@@ -101,7 +115,8 @@ namespace CleanInstall
             bool active = game.PlayerActive && !InFocus;
             float dt = Time.deltaTime;
 
-            if (active && lookEnabled && turnRoutine == null) Look(game, dt);
+            if (lookHeld) HoldLook(dt);
+            else if (active && lookEnabled && turnRoutine == null) Look(game, dt);
             Move(game, active && moveEnabled, dt);
             Bob(game, dt);
             ApplyLook();
@@ -140,6 +155,19 @@ namespace CleanInstall
             float speed = sprint ? sprintSpeed : walkSpeed;
             Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
             Vector3 desired = facing * new Vector3(input.x, 0f, input.y) * speed;
+            if (walking)
+            {
+                // Being walked somewhere: straight to the spot whichever way she faces, easing off as she arrives.
+                Vector3 to = walkPoint - transform.position;
+                to.y = 0f;
+                float left = to.magnitude;
+                if (left < 0.05f)
+                {
+                    walking = false;
+                    desired = Vector3.zero;
+                }
+                else desired = to / left * Mathf.Clamp(left * 3.5f, 0.3f, walkSpeed * walkPace);
+            }
             float accel = desired.sqrMagnitude > 0.001f ? 11f : 14f;
             planarVelocity = Vector3.Lerp(planarVelocity, desired, 1f - Mathf.Exp(-accel * dt));
 
@@ -258,6 +286,84 @@ namespace CleanInstall
                 pitch = Mathf.Lerp(p0, Mathf.Clamp(targetPitch, -82f, 82f), k);
             }, Ease.InOutCubic);
             turnRoutine = null;
+        }
+
+        /// <summary>
+        /// Scripted: the camera turns to a point and stays on it, following it if she is moved, until
+        /// <see cref="ReleaseLook"/> or the next call. The player's own looking does nothing meanwhile. Returns
+        /// once the camera has arrived, which takes about <paramref name="seconds"/>.
+        /// </summary>
+        public IEnumerator LookAt(Vector3 worldPoint, float seconds = 1.4f)
+        {
+            HoldLookOn(worldPoint, seconds);
+            float waited = 0f;
+            yield return null;
+            while (lookHeld && lookPoint == worldPoint && waited < seconds * 2f && LookError() > 0.7f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        /// <summary>The same as <see cref="LookAt"/> without waiting for the camera to arrive.</summary>
+        public void HoldLookOn(Vector3 worldPoint, float seconds = 1.4f)
+        {
+            if (turnRoutine != null)
+            {
+                StopCoroutine(turnRoutine);
+                turnRoutine = null;
+            }
+            lookHeld = true;
+            lookPoint = worldPoint;
+            lookTime = Mathf.Max(0.05f, seconds * 0.3f);   // a critically damped turn is within a degree after about 3.4 of these
+        }
+
+        /// <summary>Hands the camera back. It stays where it was pointing.</summary>
+        public void ReleaseLook()
+        {
+            lookHeld = false;
+            lookYawVelocity = lookPitchVelocity = 0f;
+        }
+
+        void HoldLook(float dt)
+        {
+            if (dt <= 0f) return;
+            LookAngles(out float targetYaw, out float targetPitch);
+            yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref lookYawVelocity, lookTime, Mathf.Infinity, dt);
+            pitch = Mathf.SmoothDamp(pitch, targetPitch, ref lookPitchVelocity, lookTime, Mathf.Infinity, dt);
+        }
+
+        void LookAngles(out float targetYaw, out float targetPitch)
+        {
+            // from where her eyes rest, not where the head bob has them this frame
+            Vector3 dir = lookPoint - (transform.position + Vector3.up * eyeHeight);
+            targetYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            targetPitch = Mathf.Clamp(-Mathf.Atan2(dir.y, new Vector2(dir.x, dir.z).magnitude) * Mathf.Rad2Deg, -82f, 82f);
+        }
+
+        float LookError()
+        {
+            LookAngles(out float targetYaw, out float targetPitch);
+            return Mathf.Max(Mathf.Abs(Mathf.DeltaAngle(yaw, targetYaw)), Mathf.Abs(targetPitch - pitch));
+        }
+
+        /// <summary>
+        /// Scripted: she is walked to a spot on the floor, with her usual stride and footsteps, whatever the
+        /// player is pressing. <paramref name="pace"/> is a fraction of her walking speed. Nothing steers her
+        /// round obstacles, so the way there has to be clear; it gives up after <paramref name="timeout"/> seconds.
+        /// </summary>
+        public IEnumerator WalkTo(Vector3 worldPoint, float pace = 0.85f, float timeout = 8f)
+        {
+            walking = true;
+            walkPoint = worldPoint;
+            walkPace = pace;
+            float waited = 0f;
+            while (walking && walkPoint == worldPoint && waited < timeout)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+            if (walkPoint == worldPoint) walking = false;
         }
     }
 }

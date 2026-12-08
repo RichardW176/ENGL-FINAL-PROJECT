@@ -28,7 +28,7 @@
           "id": "intake.wake.reserved",
           "beat": "Waking up",
           "when": "",
-          "text": "A reservation as recently opened up for you in our future! Today, we get you ready for it."
+          "text": "A reservation has recently opened up for you in our future! Today, we get you ready for it."
         },
         {
           "id": "intake.wake.motor",
@@ -182,9 +182,15 @@
       "step": 2,
       "lines": [
         {
+          "id": "home.hall.window",
+          "beat": "In the hall, on the way in",
+          "when": "She is walked to the middle of the hall and turned to the window.",
+          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
+        },
+        {
           "id": "home.hall.this-way",
           "beat": "In the hall, on the way in",
-          "when": "She steps out into the hall.",
+          "when": "She is turned to the far end of the hall.",
           "text": "This way. Three more files, then the future awaits."
         },
         {
@@ -200,15 +206,9 @@
           "text": "It's reserved for you in your name. Well — in your designation."
         },
         {
-          "id": "home.hall.window",
-          "beat": "In the hall, on the way in",
-          "when": "If she stops to look out of the window.",
-          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
-        },
-        {
           "id": "home.door.first-file",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 01.",
+          "when": "She is turned to door 01, which lights up.",
           "text": "First file: Label \"Home\". Diagnosis: A number of unverified individuals. unlisted substances, and a great deal of noise."
         },
         {
@@ -299,7 +299,7 @@
         {
           "id": "shore.hall.standards",
           "beat": "In the hall, on the way in",
-          "when": "If she kept Home.",
+          "when": "If she kept Home. She comes out facing the screen across the hall and is held on it.",
           "text": "Your eligibility is down again. I want to be honest with you: the future has standards."
         },
         {
@@ -311,7 +311,7 @@
         {
           "id": "shore.hall.beautifully",
           "beat": "In the hall, on the way in",
-          "when": "If Home was cleaned.",
+          "when": "If Home was cleaned. She comes out facing the screen across the hall and is held on it.",
           "text": "You're doing beautifully. Look at that number."
         },
         {
@@ -323,7 +323,7 @@
         {
           "id": "shore.door.no-source",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 02.",
+          "when": "She is stopped short of door 02 and turned to it. It lights up.",
           "text": "This next one puzzles me. It has no source. No date, no location, no author."
         },
         {
@@ -414,7 +414,7 @@
         {
           "id": "mirror.hall.direct",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept two or more memories.",
+          "when": "If she has kept two or more memories. She is held on the screen across the hall.",
           "text": "I'll be direct. At this number, release is no longer guaranteed."
         },
         {
@@ -426,19 +426,19 @@
         {
           "id": "mirror.hall.one-thing",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept exactly one memory.",
+          "when": "If she has kept exactly one memory. She is turned to the far end of the hall.",
           "text": "Nearly there. One small thing still weighing on you, but nearly there."
         },
         {
           "id": "mirror.hall.becoming",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept none.",
+          "when": "If she has kept none. She is turned to the far end of the hall.",
           "text": "Nearly there. You are becoming exactly who the future needs."
         },
         {
           "id": "mirror.door.last-file",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 03.",
+          "when": "She is stopped short of door 03 and turned to it. It lights up.",
           "text": "Last file. This one is self-referential. A reflection that kept a copy."
         },
         {
@@ -547,25 +547,25 @@
         {
           "id": "release.hall.with-her",
           "beat": "In the hall, on the way to the form",
-          "when": "Only if she kept the Mirror.",
+          "when": "Only if she kept the Mirror. She is turned back to the door she came out of.",
           "text": "…You were not supposed to come out of there with her."
         },
         {
           "id": "release.hall.everything",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept nothing.",
+          "when": "If she has kept nothing. She is held on the screen across the hall.",
           "text": "And that's everything. Look at you. Nothing left to weigh you down."
         },
         {
           "id": "release.hall.one-step",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept nothing.",
+          "when": "If she has kept nothing. She is turned to the release form at the end of the hall.",
           "text": "One step left. The release form, in the hall ahead."
         },
         {
           "id": "release.hall.reviewed",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept anything.",
+          "when": "If she has kept anything. She is turned to the release form at the end of the hall.",
           "text": "That's every file reviewed. One step left: the release form."
         },
         {

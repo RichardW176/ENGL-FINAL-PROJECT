@@ -123,6 +123,12 @@ namespace CleanInstall
                 G.Fader.SetEyes(0f);
                 Hud.Profile.SetVisibleInstant(false);
             }
+            // Coming back out of a memory, what she looks at first is chosen for her (HallAfter, Release), and that
+            // starts before the white has cleared.
+            else if (stage != Stage.HallToHome && !Game.DevFast)
+            {
+                BeginScripted();
+            }
         }
 
         public override void PrepareTitle()
@@ -388,61 +394,106 @@ namespace CleanInstall
         IEnumerator HallToHome()
         {
             var door = doors[0];
-            door.SetState(MemoryDoorState.Ready);
             bool entered = false;
             door.interactable.onInteract = _ => entered = true;
             Hud.SetObjective("Continue down the hall");
-            var talk = StartCoroutine(HallToHomeTalk(door));
+            if (Game.DevFast) door.SetState(MemoryDoorState.Ready);
+            else yield return HallTour(door);
+            Hud.SetObjective("Enter the memory: HOME");
             yield return Tween.Until(() => entered);
-            StopCoroutine(talk);
             yield return EnterMemory(door, Stage.Home);
         }
 
-        IEnumerator HallToHomeTalk(MemoryDoor door)
+        /// <summary>
+        /// Her first steps into the hall are not her own. She is walked to the middle of it and shown three things
+        /// in turn, held on each for as long as Clarity talks about it: the city outside, the far end of the hall,
+        /// and the first door. Only then does she get her hands back, and the door will open.
+        /// </summary>
+        IEnumerator HallTour(MemoryDoor door)
         {
             yield return Tween.Until(() => Player.transform.position.z > hallStart.position.z);
+            BeginScripted();
+            Hud.SetObjective(null);   // there is nothing for her to do until it is over
+            // the middle of the hall, level with the middle of the first window
+            Vector3 centre = new Vector3(hallStart.position.x, Player.transform.position.y, windowPoint.position.z);
+
+            // 1. The city, out of the window: straight out and a little up, so the glass fills the view.
+            var walk = StartCoroutine(Player.WalkTo(centre));
+            yield return LookAt(centre + new Vector3(70f, Player.eyeHeight + 8f, 0f), 2f);
+            yield return walk;
             yield return G.Narrator.WaitUntilQuiet();
+            yield return Clarity("home.hall.window");
+
+            // 2. The far end of the hall, where the gate is. She is already being turned as Clarity says "this way".
+            Player.HoldLookOn(gateThreshold.position + Vector3.up * 2.1f, 2f);
             yield return Clarity("home.hall.this-way");
             yield return Clarity("home.hall.far-end");
             if (State.Kept(MemoryId.Porch)) yield return Clarity("home.hall.designation");
-            var window = StartCoroutine(WindowRemark());
-            yield return UntilNear(door.arrivePoint, 5f);
-            StopCoroutine(window);
-            yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("home.door.first-file");
-            Hud.SetObjective("Enter the memory: HOME");
-            yield return Clarity("home.door.step-inside");
+
+            // 3. The first door.
+            yield return ShowDoor(door, "home.door.first-file", "home.door.step-inside");
+            EndScripted();
         }
 
-        IEnumerator WindowRemark()
+        /// <summary>The middle of the hall, level with a point along it.</summary>
+        Vector3 HallCentre(float z) => new Vector3(hallStart.position.x, Player.transform.position.y, z);
+
+        /// <summary>The camera is turned to a door, which lights up, and held there while Clarity says what is behind it.</summary>
+        IEnumerator ShowDoor(MemoryDoor door, params string[] lines)
         {
-            yield return Tween.Until(() => Near(windowPoint, 2.6f) && Player.cam.transform.forward.x > 0.5f);
-            yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("home.hall.window");
+            door.SetState(MemoryDoorState.Ready);
+            yield return LookAt(door.transform.position + Vector3.up * 1.45f, 1.7f);
+            foreach (var line in lines) yield return Clarity(line);
         }
 
-        /// <summary>Coming back out of a memory: react to how it went, then send her on to the next door.</summary>
+        /// <summary>
+        /// Coming back out of a memory. She is held on whatever Clarity's reaction is about, let go to walk on, and
+        /// stopped again short of the next door to be shown it. Only after that will the door open.
+        /// </summary>
         IEnumerator HallAfter(int finishedDoor, Stage nextStage)
         {
             var next = doors[finishedDoor + 1];
-            var memory = doors[finishedDoor].memory;
-            bool kept = State.Kept(memory);
-            next.SetState(MemoryDoorState.Ready);
             bool entered = false;
             next.interactable.onInteract = _ => entered = true;
             yield return Wait(0.7f);
             partitions[finishedDoor].SetOpen(true);
-            Hud.SetObjective("Continue to the next memory");
-            var talk = StartCoroutine(finishedDoor == 0 ? AfterHomeTalk(kept, next) : AfterShoreTalk(kept, next));
+            if (Game.DevFast)
+            {
+                next.SetState(MemoryDoorState.Ready);
+            }
+            else
+            {
+                // (Prepare has already taken the controls)
+                yield return finishedDoor == 0 ? AfterHome() : AfterShore();
+                EndScripted();
+                Hud.SetObjective("Continue to the next memory");
+
+                // Two metres short of the middle of the hall in front of the door, which is where she is walked to.
+                float doorZ = next.transform.position.z;
+                yield return Tween.Until(() => Player.transform.position.z > doorZ - 7f);
+                BeginScripted();
+                Hud.SetObjective(null);
+                var walk = StartCoroutine(Player.WalkTo(HallCentre(doorZ - 5f)));
+                yield return finishedDoor == 0
+                    ? ShowDoor(next, "shore.door.no-source", "shore.door.ocean", "shore.door.tide")
+                    : ShowDoor(next, "mirror.door.last-file", "mirror.door.check");
+                yield return walk;
+                EndScripted();
+            }
+            Hud.SetObjective(finishedDoor == 0 ? "Enter the memory: THE SHORE" : "Enter the memory: THE MIRROR");
             yield return Tween.Until(() => entered);
-            StopCoroutine(talk);
             yield return EnterMemory(next, nextStage);
         }
 
-        IEnumerator AfterHomeTalk(bool kept, MemoryDoor next)
+        /// <summary>
+        /// Out of Home. She comes out facing the screen across the hall and is kept on it: whichever way it went,
+        /// what Clarity says is about the number and the face it shows.
+        /// </summary>
+        IEnumerator AfterHome()
         {
-            yield return Wait(1.2f);
-            if (kept)
+            yield return LookAt(displays[0].transform.position, 1.2f);
+            yield return Wait(0.5f);
+            if (State.Kept(MemoryId.Home))
             {
                 yield return Clarity("shore.hall.standards");
                 yield return Clarity("shore.hall.review");
@@ -452,36 +503,29 @@ namespace CleanInstall
                 yield return Clarity("shore.hall.beautifully");
                 yield return Clarity("shore.hall.easier");
             }
-            yield return UntilNear(next.arrivePoint, 5f);
-            yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("shore.door.no-source");
-            yield return Clarity("shore.door.ocean");
-            Hud.SetObjective("Enter the memory: THE SHORE");
-            yield return Clarity("shore.door.tide");
         }
 
-        IEnumerator AfterShoreTalk(bool kept, MemoryDoor next)
+        /// <summary>
+        /// Out of the Shore. If she is keeping things, Clarity talks about her number, and she is held on the screen
+        /// that shows it. Otherwise she is "nearly there", and is turned to look at where.
+        /// </summary>
+        IEnumerator AfterShore()
         {
-            yield return Wait(1.2f);
             int keptCount = State.KeptCount;
             if (keptCount >= 2)
             {
+                yield return LookAt(displays[1].transform.position, 1.2f);
+                yield return Wait(0.5f);
                 yield return Clarity("mirror.hall.direct");
                 yield return Clarity("mirror.hall.set-down");
             }
-            else if (keptCount == 1)
-            {
-                yield return Clarity("mirror.hall.one-thing");
-            }
             else
             {
-                yield return Clarity("mirror.hall.becoming");
+                var walk = StartCoroutine(Player.WalkTo(HallCentre(doors[1].transform.position.z)));
+                yield return LookAt(gateThreshold.position + Vector3.up * 2.1f, 1.8f);
+                yield return walk;
+                yield return Clarity(keptCount == 1 ? "mirror.hall.one-thing" : "mirror.hall.becoming");
             }
-            yield return UntilNear(next.arrivePoint, 5f);
-            yield return G.Narrator.WaitUntilQuiet();
-            yield return Clarity("mirror.door.last-file");
-            Hud.SetObjective("Enter the memory: THE MIRROR");
-            yield return Clarity("mirror.door.check");
         }
 
         IEnumerator EnterMemory(MemoryDoor door, Stage next)
@@ -501,13 +545,17 @@ namespace CleanInstall
         {
             yield return Wait(0.7f);
             partitions[2].SetOpen(true);
+            if (!Game.DevFast)
+            {
+                // (Prepare has already taken the controls)
+                yield return ReleaseTour();
+                EndScripted();
+            }
             bool used = false;
             terminal.available = true;
             terminal.onInteract = _ => used = true;
             Hud.SetObjective("Use the release terminal");
-            var talk = StartCoroutine(ReleaseTalk());
             yield return Tween.Until(() => used);
-            StopCoroutine(talk);
             G.Narrator.Clear();
             terminal.available = false;
             Hud.SetObjective(null);
@@ -526,14 +574,30 @@ namespace CleanInstall
             else yield return RefusalEnding();
         }
 
-        IEnumerator ReleaseTalk()
+        /// <summary>
+        /// Out of the last memory. If her shadow came out with her she is turned back to the door they came through.
+        /// If she kept nothing she is shown herself on the screen. Either way she ends up in the middle of the hall,
+        /// held on the release form at the end of it, and only then is it hers to walk to.
+        /// </summary>
+        IEnumerator ReleaseTour()
         {
-            yield return Wait(1.2f);
+            yield return Wait(0.5f);
             int kept = State.KeptCount;
-            if (State.Kept(MemoryId.Mirror)) yield return Clarity("release.hall.with-her");
+            if (State.Kept(MemoryId.Mirror))
+            {
+                yield return LookAt(doors[2].transform.position + Vector3.up * 1.45f, 1.8f);
+                yield return Clarity("release.hall.with-her");
+            }
             if (kept == 0)
             {
+                yield return LookAt(displays[2].transform.position, 1.2f);
                 yield return Clarity("release.hall.everything");
+            }
+            var walk = StartCoroutine(Player.WalkTo(HallCentre(doors[2].transform.position.z)));
+            yield return LookAt(terminal.transform.position + Vector3.up * 1.5f, 1.8f);
+            yield return walk;
+            if (kept == 0)
+            {
                 yield return Clarity("release.hall.one-step");
             }
             else
