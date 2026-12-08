@@ -692,7 +692,7 @@ namespace CleanInstall
             // and what Red wanted in Us, both of them above ground (Musser, p. 25).
             var voices = new List<(Speaker, string)>();
             if (State.Kept(MemoryId.Porch)) voices.Add((Speakers.Mama, "There she goes. My girl from outer space."));
-            if (State.Kept(MemoryId.Home)) voices.Add((Speakers.Grandma, "Come taste this, " + Story.Name + "."));
+            if (State.Kept(MemoryId.Home)) voices.Add((Speakers.Grandma, ClarityScript.Line("home.family.come-taste", ("name", Story.Name))));
             if (State.Kept(MemoryId.Shore)) voices.Add((Speakers.Water, "When the storm is over, we tell the rest. Go on home."));
             if (State.Kept(MemoryId.Mirror)) voices.Add((Speakers.Zora, "Both of us, up here. Keep walking."));
             // The ones she kept go out with her. They do not hold her at the door: she can be in the light before

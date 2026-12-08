@@ -6,8 +6,10 @@ using UnityEngine;
 namespace CleanInstall
 {
     /// <summary>
-    /// Everything Clarity says. Her lines are kept out of the code, in <c>Assets/Resources/Dialogue/Clarity.json</c>,
-    /// so that they can be rewritten without touching a script: a level asks for a line by its id.
+    /// Everything Clarity says, and every line of the other voices that is not retold from one of the readings (the
+    /// family's cooking cues and asides, the water's replies, a few more). They are kept out of the code, in
+    /// <c>Assets/Resources/Dialogue/Clarity.json</c>, so that they can be rewritten without touching a script: a
+    /// level asks for a line by its id. Lines that retell a reading stay in the code, beside a note of their source.
     /// In the Editor the file is read from disk, and looked at again each time a line is asked for, so a line
     /// rewritten while the game is running is what she says the next time it comes up. The page in
     /// <c>Tools/ClarityEditor</c> edits the file. A build carries the file with it and reads it once.
@@ -38,6 +40,16 @@ namespace CleanInstall
             if (fill != null)
                 foreach (var (key, value) in fill) text = text.Replace("{" + key + "}", value);
             return text;
+        }
+
+        /// <summary>
+        /// The words of a line, or <paramref name="fallback"/> if the script has no such line or it has been
+        /// emptied. For text the game cannot leave out, such as a statement she has to stand on.
+        /// </summary>
+        public static string LineOr(string id, string fallback)
+        {
+            Ready();
+            return lines.TryGetValue(id, out string text) && !string.IsNullOrWhiteSpace(text) ? text : fallback;
         }
 
         /// <summary>

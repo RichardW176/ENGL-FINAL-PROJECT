@@ -1,5 +1,5 @@
 {
-  "about": "Everything Clarity says, in the order it comes up. Change the text of a line and keep its id. An empty text makes her skip that line. {count} and {name} are filled in by the game.",
+  "about": "Everything Clarity says, and every line of the other voices that is not retold from one of the readings, in the order it comes up. Change the text of a line and keep its id. An empty text means the line is skipped. {count} and {name} are filled in by the game.",
   "scenes": [
     {
       "id": "intake",
@@ -260,6 +260,118 @@
           "text": "Two entries resolved. Isn't that tidier?"
         },
         {
+          "id": "home.family.grandma.cue",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “The one book this was ever written in is gone, baby. So we make our own, and you young ones finish it.” The word in [[double brackets]] is the one the facility redacts, and the one she has to match: keep it bracketed.",
+          "text": "Start with my [[flour]]: stir it in the oil till white turns the colour of an old penny."
+        },
+        {
+          "id": "home.family.mama.cue",
+          "speaker": "Mama",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “In this kitchen nobody is watching my hands. And my mama always said: do it first, say sorry after if you must.”",
+          "text": "So. Three, always, chopped on one board: [[onion, celery, bell pepper]]. I never asked."
+        },
+        {
+          "id": "home.family.vee.cue",
+          "speaker": "Aunt Vee",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth, over the water and down to me.”",
+          "text": "Same as my [[okra]]. Little green pods, and a name they never managed to lock up."
+        },
+        {
+          "id": "home.family.ray.cue",
+          "speaker": "Uncle Ray",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what he says when she comes near. It follows the part retold from the reading, which is not changed here: “Let them promise milk and honey someplace else. My people were carried here, and carrying is the only way anybody gets me out of this kitchen.”",
+          "text": "Now. Mine goes in last, fire off: [[filé]], ground leaves, fine as dust."
+        },
+        {
+          "id": "home.family.junie.cue",
+          "speaker": "Junie",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “If aliens ever land, I'm gonna make them play us for the whole planet. Baseball! We win by one.”",
+          "text": "And just one [[bay leaf]] goes in. Whoever finds it in their bowl does the dishes. That's the rule!"
+        },
+        {
+          "id": "home.family.grandma.thanks",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Grandma Pearl the flour. <b> and </b> set a word in bold.",
+          "text": "<b>Flour.</b> There it is. That's page one of ours."
+        },
+        {
+          "id": "home.family.mama.thanks",
+          "speaker": "Mama",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Mama the onion, celery and bell pepper.",
+          "text": "<b>Onion, celery, bell pepper.</b> All three. And you didn't ask anybody either."
+        },
+        {
+          "id": "home.family.vee.thanks",
+          "speaker": "Aunt Vee",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Aunt Vee the okra.",
+          "text": "<b>Okra.</b> Say it with me. Now you're a carrier too."
+        },
+        {
+          "id": "home.family.ray.thanks",
+          "speaker": "Uncle Ray",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Uncle Ray the filé.",
+          "text": "<b>Filé.</b> Off the fire, then in. And I am still not going anywhere."
+        },
+        {
+          "id": "home.family.junie.thanks",
+          "speaker": "Junie",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Junie the bay leaf.",
+          "text": "<b>Bay leaf!</b> I hope YOU get it. Rules are rules."
+        },
+        {
+          "id": "home.family.grandma.lost",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Grandma Pearl.",
+          "text": "…It was written down somewhere once. I had the word right here."
+        },
+        {
+          "id": "home.family.mama.lost",
+          "speaker": "Mama",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Mama.",
+          "text": "Three of them. There were three, and I can't—"
+        },
+        {
+          "id": "home.family.vee.lost",
+          "speaker": "Aunt Vee",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Aunt Vee.",
+          "text": "It had a name. It came all that way with a name."
+        },
+        {
+          "id": "home.family.ray.lost",
+          "speaker": "Uncle Ray",
+          "beat": "The family: their word is taken",
+          "when": "His ingredient was given to someone else, so the word is corrected out of Uncle Ray.",
+          "text": "Goes in last. Something goes in last. Lord, what was it."
+        },
+        {
+          "id": "home.family.junie.lost",
+          "speaker": "Junie",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Junie.",
+          "text": "I forgot the rule. I made it up myself and I forgot it."
+        },
+        {
+          "id": "home.family.come-taste",
+          "speaker": "Her family",
+          "beat": "If she keeps the memory",
+          "when": "The pot comes together and someone she served calls her over: Grandma Pearl if she can, and after her own line from the reading. It is the first time her name is said. {name} is filled in by the game. Grandma says it once more at the very end, if she refuses the release with this memory kept.",
+          "text": "Come taste this, {name}."
+        },
+        {
           "id": "home.kept.name",
           "beat": "If she keeps the memory",
           "when": "Just after her family says her name.",
@@ -276,6 +388,13 @@
           "beat": "If she keeps the memory",
           "when": "Only if some of her relatives were corrected.",
           "text": "It's damaged, at least. Some of them won't be speaking again."
+        },
+        {
+          "id": "home.family.come-taste-cut",
+          "speaker": "Her family",
+          "beat": "If the memory is cleaned",
+          "when": "The same call, cut off as the kitchen bleaches away.",
+          "text": "Come taste th—"
         },
         {
           "id": "home.lost.nutrition",
@@ -381,6 +500,34 @@
           "text": "Corrected."
         },
         {
+          "id": "shore.water.held.1",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the first line back in the sand before the tide returns: “Our mothers were thrown from the slave ships.”",
+          "text": "Yes. Say it the way it happened."
+        },
+        {
+          "id": "shore.water.held.2",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the second line back in the sand before the tide returns: “In the womb we learned to breathe the water.” “Water is life” is the reading's own phrase (Gaskins, p. 73).",
+          "text": "Water is life. It was ours first."
+        },
+        {
+          "id": "shore.water.held.3",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the third line back in the sand before the tide returns: “We built a country on the ocean floor. It was never lost.”",
+          "text": "We built it for you, too."
+        },
+        {
+          "id": "shore.water.held.4",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the fourth line back in the sand before the tide returns: “Our map ends with a journey home. Its date is the future.”",
+          "text": "You are already on the way."
+        },
+        {
           "id": "shore.kept.no-source",
           "beat": "If she keeps the memory",
           "when": "After the water has answered her.",
@@ -478,6 +625,41 @@
           "text": "There is no need to think. Simply choose what feels correct."
         },
         {
+          "id": "mirror.deny.1",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The first set of three. The other two are from the readings and are not changed here: hers, “Somebody braided my hair before I went out that night.”, and the facility's, “I was designed. No one had to raise me.” This one is not spoken: it is written on a pad for her to stand on, so it cannot be left empty.",
+          "text": "I have no memories from before intake."
+        },
+        {
+          "id": "mirror.deny.2",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The second set of three. The other two are from the readings and are not changed here: hers, “I wished myself into the future before anyone offered me one.”, and the facility's, “Where I am going there is no age, no gender, no race.”",
+          "text": "I have always looked like this."
+        },
+        {
+          "id": "mirror.deny.3",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The third set of three. The other two are from the readings and are not changed here: hers, “Nobody wrote the recipe down. It grew from hand to hand.”, and the facility's, “It was a picnic. Or a birthday party. I am sure of it.”",
+          "text": "There was no kitchen."
+        },
+        {
+          "id": "mirror.deny.4",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The fourth set of three. The other two are from the readings and are not changed here: hers, “The unborn learned to breathe under the water.”, and the facility's, “It sank and it was lost. It is only a story.”",
+          "text": "I have never seen the ocean."
+        },
+        {
+          "id": "mirror.deny.5",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The fifth set of three. The other two are from the readings and are not changed here: hers, “That is not my reflection. I have stood here before.”, and the facility's, “I want no part of the past.”",
+          "text": "No one was here before me."
+        },
+        {
           "id": "mirror.incorrect",
           "beat": "After each choice",
           "when": "She affirms the statement that is really hers.",
@@ -512,6 +694,13 @@
           "beat": "After each choice",
           "when": "After the second.",
           "text": "One more, and you will agree with yourself completely."
+        },
+        {
+          "id": "mirror.zora.there-you-are",
+          "speaker": "Zora, her shadow",
+          "beat": "If she keeps the memory",
+          "when": "The glass has broken and her double has walked up to her. These are her first words, before the story of the girl and her shadow, which is retold from the readings.",
+          "text": "There you are."
         },
         {
           "id": "mirror.kept.scheduled",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clarity's Lines</title>
-<meta name="claude:search" content="An editor for everything Clarity, the facility's voice in the game Clean Install, says, listed by setup step and moment, each line in a subtitle box that can be rewritten. Installed as a desktop app it saves each change into the game project's script file, so the running game says the new line the next time it comes up. White and teal like a clinical setup screen, with dark subtitle plates. A dialogue editor or script sheet.">
+<meta name="claude:search" content="An editor for the lines of the game Clean Install that are not retold from the course readings: everything Clarity, the facility's voice, says, and the asides of the family, the water and her shadow. They are listed by setup step and moment, each in a subtitle box that can be rewritten. Installed as a desktop app it saves each change into the game project's script file, so the running game says the new line the next time it comes up. White and teal like a clinical setup screen, with dark subtitle plates; a dialogue editor or script sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -115,11 +115,13 @@
   }
   h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
   .find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  #search {
-    width: 220px; max-width: 100%; height: 34px; padding: 0 12px;
+  #search, #voice {
+    max-width: 100%; height: 34px; padding: 0 12px;
     border: 1px solid var(--rule); border-radius: 8px;
     background: var(--paper);
   }
+  #search { width: 220px; }
+  #voice { padding: 0 8px; color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
   .check { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; cursor: pointer; }
   .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--teal); }
   .state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
@@ -210,6 +212,8 @@
     letter-spacing: .16em; text-transform: uppercase;
     color: var(--plate-eyebrow);
   }
+  /* a remembered voice, not the facility's: warm, as its subtitles are in the game */
+  .plate[data-voice="other"] .who { color: #FFC578; }
   textarea {
     display: block; width: 100%; min-height: 26px; margin: 0; padding: 0;
     border: 0; outline: 0; resize: none; overflow: hidden;
@@ -280,10 +284,15 @@
   <header class="bar">
     <div class="brand">
       <span class="eyebrow">Clean Install · Script</span>
-      <h1>Clarity’s lines</h1>
+      <h1>Lines not from the readings</h1>
     </div>
     <div class="find">
       <input id="search" type="search" placeholder="Find a line" aria-label="Find a line" autocomplete="off" spellcheck="false">
+      <select id="voice" aria-label="Whose lines to show">
+        <option value="">Everyone</option>
+        <option value="clarity">Clarity</option>
+        <option value="other">The other voices</option>
+      </select>
       <label class="check" for="only-edited"><input id="only-edited" type="checkbox">Edited only</label>
     </div>
     <div class="state">
@@ -298,12 +307,12 @@
   </div>
   <footer class="foot">
     <span id="where" class="where" hidden></span>
-    <span class="help">Keep each line’s id. Leave a line empty and Clarity skips it. Wrap a word in <code>[[double brackets]]</code> and the facility redacts it on screen.</span>
+    <span class="help">Keep each line’s id. Leave a line empty and it is skipped. Wrap a word in <code>[[double brackets]]</code> and the facility redacts it on screen.</span>
   </footer>
 </div>
 
 <script type="application/json" id="script-snapshot">{
-  "about": "Everything Clarity says, in the order it comes up. Change the text of a line and keep its id. An empty text makes her skip that line. {count} and {name} are filled in by the game.",
+  "about": "Everything Clarity says, and every line of the other voices that is not retold from one of the readings, in the order it comes up. Change the text of a line and keep its id. An empty text means the line is skipped. {count} and {name} are filled in by the game.",
   "scenes": [
     {
       "id": "intake",
@@ -332,7 +341,7 @@
           "id": "intake.wake.reserved",
           "beat": "Waking up",
           "when": "",
-          "text": "A reservation as recently opened up for you in our future! Today, we get you ready for it."
+          "text": "A reservation has recently opened up for you in our future! Today, we get you ready for it."
         },
         {
           "id": "intake.wake.motor",
@@ -486,9 +495,15 @@
       "step": 2,
       "lines": [
         {
+          "id": "home.hall.window",
+          "beat": "In the hall, on the way in",
+          "when": "She is walked to the middle of the hall and turned to the window.",
+          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
+        },
+        {
           "id": "home.hall.this-way",
           "beat": "In the hall, on the way in",
-          "when": "She steps out into the hall.",
+          "when": "She is turned to the far end of the hall.",
           "text": "This way. Three more files, then the future awaits."
         },
         {
@@ -504,15 +519,9 @@
           "text": "It's reserved for you in your name. Well — in your designation."
         },
         {
-          "id": "home.hall.window",
-          "beat": "In the hall, on the way in",
-          "when": "If she stops to look out of the window.",
-          "text": "Go on, look. Everyone out there was shown through the light by myself, as I will for you now. "
-        },
-        {
           "id": "home.door.first-file",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 01.",
+          "when": "She is turned to door 01, which lights up.",
           "text": "First file: Label \"Home\". Diagnosis: A number of unverified individuals. unlisted substances, and a great deal of noise."
         },
         {
@@ -564,6 +573,118 @@
           "text": "Two entries resolved. Isn't that tidier?"
         },
         {
+          "id": "home.family.grandma.cue",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “The one book this was ever written in is gone, baby. So we make our own, and you young ones finish it.” The word in [[double brackets]] is the one the facility redacts, and the one she has to match: keep it bracketed.",
+          "text": "Start with my [[flour]]: stir it in the oil till white turns the colour of an old penny."
+        },
+        {
+          "id": "home.family.mama.cue",
+          "speaker": "Mama",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “In this kitchen nobody is watching my hands. And my mama always said: do it first, say sorry after if you must.”",
+          "text": "So. Three, always, chopped on one board: [[onion, celery, bell pepper]]. I never asked."
+        },
+        {
+          "id": "home.family.vee.cue",
+          "speaker": "Aunt Vee",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth, over the water and down to me.”",
+          "text": "Same as my [[okra]]. Little green pods, and a name they never managed to lock up."
+        },
+        {
+          "id": "home.family.ray.cue",
+          "speaker": "Uncle Ray",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what he says when she comes near. It follows the part retold from the reading, which is not changed here: “Let them promise milk and honey someplace else. My people were carried here, and carrying is the only way anybody gets me out of this kitchen.”",
+          "text": "Now. Mine goes in last, fire off: [[filé]], ground leaves, fine as dust."
+        },
+        {
+          "id": "home.family.junie.cue",
+          "speaker": "Junie",
+          "beat": "The family: the cooking cue in each one's line",
+          "when": "The end of what she says when she comes near. It follows the part retold from the reading, which is not changed here: “If aliens ever land, I'm gonna make them play us for the whole planet. Baseball! We win by one.”",
+          "text": "And just one [[bay leaf]] goes in. Whoever finds it in their bowl does the dishes. That's the rule!"
+        },
+        {
+          "id": "home.family.grandma.thanks",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Grandma Pearl the flour. \u003cb> and \u003c/b> set a word in bold.",
+          "text": "\u003cb>Flour.\u003c/b> There it is. That's page one of ours."
+        },
+        {
+          "id": "home.family.mama.thanks",
+          "speaker": "Mama",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Mama the onion, celery and bell pepper.",
+          "text": "\u003cb>Onion, celery, bell pepper.\u003c/b> All three. And you didn't ask anybody either."
+        },
+        {
+          "id": "home.family.vee.thanks",
+          "speaker": "Aunt Vee",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Aunt Vee the okra.",
+          "text": "\u003cb>Okra.\u003c/b> Say it with me. Now you're a carrier too."
+        },
+        {
+          "id": "home.family.ray.thanks",
+          "speaker": "Uncle Ray",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Uncle Ray the filé.",
+          "text": "\u003cb>Filé.\u003c/b> Off the fire, then in. And I am still not going anywhere."
+        },
+        {
+          "id": "home.family.junie.thanks",
+          "speaker": "Junie",
+          "beat": "The family: brought the right ingredient",
+          "when": "She brings Junie the bay leaf.",
+          "text": "\u003cb>Bay leaf!\u003c/b> I hope YOU get it. Rules are rules."
+        },
+        {
+          "id": "home.family.grandma.lost",
+          "speaker": "Grandma Pearl",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Grandma Pearl.",
+          "text": "…It was written down somewhere once. I had the word right here."
+        },
+        {
+          "id": "home.family.mama.lost",
+          "speaker": "Mama",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Mama.",
+          "text": "Three of them. There were three, and I can't—"
+        },
+        {
+          "id": "home.family.vee.lost",
+          "speaker": "Aunt Vee",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Aunt Vee.",
+          "text": "It had a name. It came all that way with a name."
+        },
+        {
+          "id": "home.family.ray.lost",
+          "speaker": "Uncle Ray",
+          "beat": "The family: their word is taken",
+          "when": "His ingredient was given to someone else, so the word is corrected out of Uncle Ray.",
+          "text": "Goes in last. Something goes in last. Lord, what was it."
+        },
+        {
+          "id": "home.family.junie.lost",
+          "speaker": "Junie",
+          "beat": "The family: their word is taken",
+          "when": "Her ingredient was given to someone else, so the word is corrected out of Junie.",
+          "text": "I forgot the rule. I made it up myself and I forgot it."
+        },
+        {
+          "id": "home.family.come-taste",
+          "speaker": "Her family",
+          "beat": "If she keeps the memory",
+          "when": "The pot comes together and someone she served calls her over: Grandma Pearl if she can, and after her own line from the reading. It is the first time her name is said. {name} is filled in by the game. Grandma says it once more at the very end, if she refuses the release with this memory kept.",
+          "text": "Come taste this, {name}."
+        },
+        {
           "id": "home.kept.name",
           "beat": "If she keeps the memory",
           "when": "Just after her family says her name.",
@@ -580,6 +701,13 @@
           "beat": "If she keeps the memory",
           "when": "Only if some of her relatives were corrected.",
           "text": "It's damaged, at least. Some of them won't be speaking again."
+        },
+        {
+          "id": "home.family.come-taste-cut",
+          "speaker": "Her family",
+          "beat": "If the memory is cleaned",
+          "when": "The same call, cut off as the kitchen bleaches away.",
+          "text": "Come taste th—"
         },
         {
           "id": "home.lost.nutrition",
@@ -603,7 +731,7 @@
         {
           "id": "shore.hall.standards",
           "beat": "In the hall, on the way in",
-          "when": "If she kept Home.",
+          "when": "If she kept Home. She comes out facing the screen across the hall and is held on it.",
           "text": "Your eligibility is down again. I want to be honest with you: the future has standards."
         },
         {
@@ -615,7 +743,7 @@
         {
           "id": "shore.hall.beautifully",
           "beat": "In the hall, on the way in",
-          "when": "If Home was cleaned.",
+          "when": "If Home was cleaned. She comes out facing the screen across the hall and is held on it.",
           "text": "You're doing beautifully. Look at that number."
         },
         {
@@ -627,7 +755,7 @@
         {
           "id": "shore.door.no-source",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 02.",
+          "when": "She is stopped short of door 02 and turned to it. It lights up.",
           "text": "This next one puzzles me. It has no source. No date, no location, no author."
         },
         {
@@ -685,6 +813,34 @@
           "text": "Corrected."
         },
         {
+          "id": "shore.water.held.1",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the first line back in the sand before the tide returns: “Our mothers were thrown from the slave ships.”",
+          "text": "Yes. Say it the way it happened."
+        },
+        {
+          "id": "shore.water.held.2",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the second line back in the sand before the tide returns: “In the womb we learned to breathe the water.” “Water is life” is the reading's own phrase (Gaskins, p. 73).",
+          "text": "Water is life. It was ours first."
+        },
+        {
+          "id": "shore.water.held.3",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the third line back in the sand before the tide returns: “We built a country on the ocean floor. It was never lost.”",
+          "text": "We built it for you, too."
+        },
+        {
+          "id": "shore.water.held.4",
+          "speaker": "The water",
+          "beat": "The water, each time she holds a line",
+          "when": "She puts the fourth line back in the sand before the tide returns: “Our map ends with a journey home. Its date is the future.”",
+          "text": "You are already on the way."
+        },
+        {
           "id": "shore.kept.no-source",
           "beat": "If she keeps the memory",
           "when": "After the water has answered her.",
@@ -718,7 +874,7 @@
         {
           "id": "mirror.hall.direct",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept two or more memories.",
+          "when": "If she has kept two or more memories. She is held on the screen across the hall.",
           "text": "I'll be direct. At this number, release is no longer guaranteed."
         },
         {
@@ -730,19 +886,19 @@
         {
           "id": "mirror.hall.one-thing",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept exactly one memory.",
+          "when": "If she has kept exactly one memory. She is turned to the far end of the hall.",
           "text": "Nearly there. One small thing still weighing on you, but nearly there."
         },
         {
           "id": "mirror.hall.becoming",
           "beat": "In the hall, on the way in",
-          "when": "If she has kept none.",
+          "when": "If she has kept none. She is turned to the far end of the hall.",
           "text": "Nearly there. You are becoming exactly who the future needs."
         },
         {
           "id": "mirror.door.last-file",
           "beat": "In the hall, on the way in",
-          "when": "She comes up to door 03.",
+          "when": "She is stopped short of door 03 and turned to it. It lights up.",
           "text": "Last file. This one is self-referential. A reflection that kept a copy."
         },
         {
@@ -782,6 +938,41 @@
           "text": "There is no need to think. Simply choose what feels correct."
         },
         {
+          "id": "mirror.deny.1",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The first set of three. The other two are from the readings and are not changed here: hers, “Somebody braided my hair before I went out that night.”, and the facility's, “I was designed. No one had to raise me.” This one is not spoken: it is written on a pad for her to stand on, so it cannot be left empty.",
+          "text": "I have no memories from before intake."
+        },
+        {
+          "id": "mirror.deny.2",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The second set of three. The other two are from the readings and are not changed here: hers, “I wished myself into the future before anyone offered me one.”, and the facility's, “Where I am going there is no age, no gender, no race.”",
+          "text": "I have always looked like this."
+        },
+        {
+          "id": "mirror.deny.3",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The third set of three. The other two are from the readings and are not changed here: hers, “Nobody wrote the recipe down. It grew from hand to hand.”, and the facility's, “It was a picnic. Or a birthday party. I am sure of it.”",
+          "text": "There was no kitchen."
+        },
+        {
+          "id": "mirror.deny.4",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The fourth set of three. The other two are from the readings and are not changed here: hers, “The unborn learned to breathe under the water.”, and the facility's, “It sank and it was lost. It is only a story.”",
+          "text": "I have never seen the ocean."
+        },
+        {
+          "id": "mirror.deny.5",
+          "speaker": "On a pad",
+          "beat": "The statements: the flat denial in each set",
+          "when": "The fifth set of three. The other two are from the readings and are not changed here: hers, “That is not my reflection. I have stood here before.”, and the facility's, “I want no part of the past.”",
+          "text": "No one was here before me."
+        },
+        {
           "id": "mirror.incorrect",
           "beat": "After each choice",
           "when": "She affirms the statement that is really hers.",
@@ -818,6 +1009,13 @@
           "text": "One more, and you will agree with yourself completely."
         },
         {
+          "id": "mirror.zora.there-you-are",
+          "speaker": "Zora, her shadow",
+          "beat": "If she keeps the memory",
+          "when": "The glass has broken and her double has walked up to her. These are her first words, before the story of the girl and her shadow, which is retold from the readings.",
+          "text": "There you are."
+        },
+        {
           "id": "mirror.kept.scheduled",
           "beat": "If she keeps the memory",
           "when": "After her double has stepped into her.",
@@ -851,25 +1049,25 @@
         {
           "id": "release.hall.with-her",
           "beat": "In the hall, on the way to the form",
-          "when": "Only if she kept the Mirror.",
+          "when": "Only if she kept the Mirror. She is turned back to the door she came out of.",
           "text": "…You were not supposed to come out of there with her."
         },
         {
           "id": "release.hall.everything",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept nothing.",
+          "when": "If she has kept nothing. She is held on the screen across the hall.",
           "text": "And that's everything. Look at you. Nothing left to weigh you down."
         },
         {
           "id": "release.hall.one-step",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept nothing.",
+          "when": "If she has kept nothing. She is turned to the release form at the end of the hall.",
           "text": "One step left. The release form, in the hall ahead."
         },
         {
           "id": "release.hall.reviewed",
           "beat": "In the hall, on the way to the form",
-          "when": "If she has kept anything.",
+          "when": "If she has kept anything. She is turned to the release form at the end of the hall.",
           "text": "That's every file reviewed. One step left: the release form."
         },
         {
@@ -1079,10 +1277,10 @@
   "intake.kept.no-room": "Every memory you keep is a reason the future might not have room for you.",
   "intake.lost.perfect": "Your eligibility is perfect, by the way. One hundred percent.",
   "intake.lost.how-it-works": "That is how this works. The less you carry, the more room the future has for you.",
+  "home.hall.window": "Go on, look. Everyone out there arrived the way you will. Light.",
   "home.hall.this-way": "This way. Three more files, then release.",
   "home.hall.far-end": "That's it, at the far end of the hall. Your future. Clean, bright, everything provided.",
   "home.hall.designation": "It's reserved in your name. Well — in your designation.",
-  "home.hall.window": "Go on, look. Everyone out there arrived the way you will. Light.",
   "home.door.first-file": "First file. It's labeled ‘home.’ Unverified persons. Unlisted substances. A great deal of noise.",
   "home.door.step-inside": "Step inside. I'll replace it with a standard nutrition memory. You won't have to do a thing."
 }</script>
@@ -1126,7 +1324,7 @@
 
   // ---------------------------------------------------------------- the sheet
 
-  const shape = (data) => JSON.stringify((data.scenes ?? []).map((s) => [s.id, s.title, s.step, (s.lines ?? []).map((l) => [l.id, l.beat, l.when])]));
+  const shape = (data) => JSON.stringify((data.scenes ?? []).map((s) => [s.id, s.title, s.step, (s.lines ?? []).map((l) => [l.id, l.speaker, l.beat, l.when])]));
 
   /** What scrolls: the sheet in a wide window, the whole page in a narrow one. */
   const scroller = () => getComputedStyle($("#sheet")).overflowY === "visible" ? document.scrollingElement : $("#sheet");
@@ -1177,6 +1375,9 @@
     spy();
   }
 
+  // Speakers whose lines are written on something in the world, so the game cannot leave them out.
+  const WRITTEN = new Set(["On a pad"]);
+
   function row(entry) {
     const id = entry.id;
     const root = el("article", "line");
@@ -1187,9 +1388,12 @@
     area.rows = 1;
     area.value = entry.text ?? "";
     area.readOnly = !connected;
-    area.placeholder = "Clarity says nothing here.";
-    area.setAttribute("aria-label", "Clarity’s line " + id);
-    plate.append(el("span", "who", "Clarity"), area);
+    // A line with no speaker is Clarity's. The others are remembered voices, and a statement written on a pad.
+    const speaker = entry.speaker || "Clarity";
+    plate.dataset.voice = entry.speaker ? "other" : "clarity";
+    area.placeholder = WRITTEN.has(speaker) ? "Left empty, the game puts its own wording here." : speaker + " says nothing here.";
+    area.setAttribute("aria-label", speaker + ": line " + id);
+    plate.append(el("span", "who", speaker), area);
     const meta = el("div", "meta");
     const span = el("span", "span");
     span.title = "Roughly how long the line stays up: typed at 46 characters a second, then held.";
@@ -1267,7 +1471,8 @@
     r.span.textContent = text.trim() ? "about " + seconds(text).toFixed(1) + " s on screen" : "";
     r.span.hidden = !text.trim();
     const notes = [];
-    if (!text.trim()) notes.push("Empty, so Clarity skips this line.");
+    if (!text.trim()) notes.push(WRITTEN.has(r.entry.speaker) ? "Empty, so the game uses its own wording here."
+      : r.entry.speaker ? "Empty, so this line is skipped." : "Empty, so Clarity skips this line.");
     for (const key of new Set((original ?? "").match(/\{[a-z]+\}/g) ?? []))
       if (!text.includes(key)) notes.push("This line has lost " + key + ", which the game fills in as she speaks.");
     r.warn.textContent = notes.join(" ");
@@ -1306,11 +1511,13 @@
   function filter() {
     const query = $("#search").value.trim().toLowerCase();
     const only = $("#only-edited").checked;
+    const voice = $("#voice").value;
     let shown = 0;
     for (const r of rows.values()) {
       const e = r.entry;
-      const hay = ((e.text ?? "") + "\n" + e.id + "\n" + (e.when ?? "") + "\n" + (e.beat ?? "")).toLowerCase();
-      const keep = (!query || hay.includes(query)) && (!only || r.root.classList.contains("is-edited"));
+      const hay = ((e.text ?? "") + "\n" + e.id + "\n" + (e.speaker || "Clarity") + "\n" + (e.when ?? "") + "\n" + (e.beat ?? "")).toLowerCase();
+      const keep = (!query || hay.includes(query)) && (!only || r.root.classList.contains("is-edited"))
+        && (!voice || voice === (e.speaker ? "other" : "clarity"));
       r.root.hidden = !keep;
       if (keep) shown++;
     }
@@ -1599,6 +1806,7 @@
   window.addEventListener("scroll", spy, { passive: true });
   $("#search").addEventListener("input", filter);
   $("#only-edited").addEventListener("change", filter);
+  $("#voice").addEventListener("change", filter);
 
   try { desktop = (await window.claude?.use?.("desktop")) ?? null; } catch { desktop = null; }
   if (desktop?.fs) {

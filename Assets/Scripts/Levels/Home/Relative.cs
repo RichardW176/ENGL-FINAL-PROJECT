@@ -27,9 +27,8 @@ namespace CleanInstall
         public Color color = new Color(1f, 0.72f, 0.36f);
 
         [Header("Lines")]
+        [Tooltip("The part of what they say that retells a reading. The cooking cue that ends it, and their two other lines, are in the script file: home.family.<speakerId>.cue, .thanks and .lost.")]
         [TextArea] public string clue = "";
-        [TextArea] public string thanks = "";
-        [TextArea] public string lostWord = "…It was written down somewhere once. I had the word right here.";
 
         [Header("Parts")]
         public Renderer[] body;
@@ -108,12 +107,30 @@ namespace CleanInstall
             if (nameLabel != null) nameLabel.Visibility = 1f;
         }
 
+        string Script(string part) => ClarityScript.Line("home.family." + speakerId + "." + part);
+
+        /// <summary>What they say when she comes near: the passage they retell, then the cue for their ingredient.</summary>
+        public string Clue
+        {
+            get
+            {
+                string cue = Script("cue").Trim();
+                return cue.Length == 0 ? clue : clue + " " + cue;
+            }
+        }
+
+        /// <summary>What they say when she brings them their own ingredient.</summary>
+        public string Thanks => Script("thanks");
+
+        /// <summary>What they say when their word has been given to someone else and taken from them.</summary>
+        public string LostWord => Script("lost");
+
         public string CurrentLine => State switch
         {
-            RelativeState.Satisfied => thanks,
+            RelativeState.Satisfied => Thanks,
             RelativeState.Corrected => correctedLine,
-            RelativeState.Faded => lostWord,
-            _ => clue,
+            RelativeState.Faded => LostWord,
+            _ => Clue,
         };
 
         public Speaker CurrentSpeaker => State == RelativeState.Corrected ? Speakers.Generic : Speaker;

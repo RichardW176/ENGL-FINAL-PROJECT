@@ -23,7 +23,8 @@ namespace CleanInstall
         // Each true statement is one of her memories, said plainly, and each memory retells a reading (see IntakePuzzle,
         // the Home builder and ShoreBoard). The first false statement of each round is what the facility would have
         // her say instead, and those come from the readings too: they are the promises and replacements the texts
-        // describe. The second is a flat denial. All of it is in the game's own words.
+        // describe. The second is a flat denial. The denials are the game's own and can be rewritten in the script file
+        // (mirror.deny.1 to .5); what is written here is used if one is missing or emptied. All of it is in the game's own words.
         static readonly Round[] Rounds =
         {
             // Truth: Sharpe's note on a photographed girl, that somebody braided her hair (in Musser, p. 40).
@@ -138,7 +139,7 @@ namespace CleanInstall
             for (int i = 0; i < pads.Length; i++)
             {
                 if (i == r.truthPad) pads[i].Show(r.truth, true);
-                else pads[i].Show(lie++ == 0 ? r.lieA : r.lieB, false);
+                else pads[i].Show(lie++ == 0 ? r.lieA : ClarityScript.LineOr("mirror.deny." + (Mathf.Min(round, Rounds.Length - 1) + 1), r.lieB), false);
             }
             Audio.Sfx("ui_open", 0.6f);
 
@@ -314,7 +315,7 @@ namespace CleanInstall
             // never imagined both of them living up there (p. 25). The eleven installs sit beside the film's clock,
             // stopped at 11:11 (p. 21). The line about the copy is Freud's account of the double in "The Uncanny": it
             // begins as insurance against the self's extinction and turns into the thing that announces it.
-            yield return Say(Speakers.Zora, "There you are.");
+            yield return Say(Speakers.Zora, ClarityScript.Line("mirror.zora.there-you-are"));
             yield return Say(Speakers.Zora, "Here is a story. A girl, and under the floor, her shadow, and one string between them.");
             yield return Say(Speakers.Zora, "Eleven times the girl left this room lighter. Eleven times the shadow caught what she let fall.");
             yield return Say(Speakers.Zora, "They kept me as a copy so that you could never be lost. Now they call the copy the corruption.");

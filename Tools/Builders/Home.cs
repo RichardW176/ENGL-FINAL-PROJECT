@@ -429,43 +429,34 @@ namespace CleanInstall.Build
         {
             var group = B.Group(root, "Family");
             var list = new List<Relative>();
-            // What each of them says is a passage from the course readings, retold in the game's own words, with
-            // one cooking cue added so that the ingredient can be told from the line. The cue is the only part that
-            // is not from a reading: none of them has a recipe in it. The recipe itself stands for the Text in
-            // Ishmael Reed's Mumbo Jumbo as Alondra Nelson tells it ("Future Texts", pp. 6-8): a culture that "jes
-            // grew", passed from carrier to carrier, whose one written copy has been destroyed.
+            // What each of them says here is a passage from the course readings, retold in the game's own words. The
+            // game ends each line with a cooking cue, so that the ingredient can be told from it; the cue is not from a
+            // reading (none of them has a recipe in it), so it is kept in the script file with their two other lines,
+            // where it can be rewritten: home.family.<speaker>.cue, .thanks and .lost in Clarity.json. The recipe itself
+            // stands for the Text in Ishmael Reed's Mumbo Jumbo as Alondra Nelson tells it ("Future Texts", pp. 6-8): a
+            // culture that "jes grew", passed from carrier to carrier, whose one written copy has been destroyed.
 
             // Grandma Pearl: PaPa LaBas at the end of Mumbo Jumbo. The Text is destroyed; he does not despair; they will
             // make their own, and a younger generation will finish it (Nelson, pp. 7-8).
             list.Add(Person(group, level, 0, "Grandma Pearl", "grandma", "flour", "FFB04A", new Vector3(0.95f, 0f, 2.45f), 200f, 1.5f, 0.52f, false,
-                "The one book this was ever written in is gone, baby. So we make our own, and you young ones finish it. Start with my [[flour]]: stir it in the oil till white turns the colour of an old penny.",
-                "<b>Flour.</b> There it is. That's page one of ours.",
-                "…It was written down somewhere once. I had the word right here."));
+                "The one book this was ever written in is gone, baby. So we make our own, and you young ones finish it."));
             // Mama: the narrator's mother in Thaddeus Howze, "Bludgeon" (p. 43), whose saying is that asking pardon
             // afterwards beats asking leave first; said in a kitchen because of Angela Davis, as Musser reads her
             // (pp. 27-28): home was the one place out of the overseer's sight where freedom could be practised.
             list.Add(Person(group, level, 1, "Mama", "mama", "trinity", "FF7F6E", new Vector3(-2.2f, 0f, 2.45f), 150f, 1.62f, 0.44f, false,
-                "In this kitchen nobody is watching my hands. And my mama always said: do it first, say sorry after if you must. So. Three, always, chopped on one board: [[onion, celery, bell pepper]]. I never asked.",
-                "<b>Onion, celery, bell pepper.</b> All three. And you didn't ask anybody either.",
-                "Three of them. There were three, and I can't—"));
+                "In this kitchen nobody is watching my hands. And my mama always said: do it first, say sorry after if you must."));
             // Aunt Vee: "jes grew" itself. A culture that lives in gesture, music and language and crosses places and
             // generations from carrier to carrier, its words held captive by the Order (Nelson, p. 7).
             list.Add(Person(group, level, 2, "Aunt Vee", "vee", "okra", "F29AD8", new Vector3(-2.45f, 0f, -0.7f), 90f, 1.22f, 0.44f, true,
-                "Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth, over the water and down to me. Same as my [[okra]]. Little green pods, and a name they never managed to lock up.",
-                "<b>Okra.</b> Say it with me. Now you're a carrier too.",
-                "It had a name. It came all that way with a name."));
+                "Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth, over the water and down to me."));
             // Uncle Ray: the Reverend Justin Jasper in Derrick Bell, "The Space Traders" (p. 341). He will not go, not
             // even to a land of milk and honey; his people were brought here by force and force is the only way he leaves.
             list.Add(Person(group, level, 3, "Uncle Ray", "ray", "file", "9FE08A", new Vector3(-3.0f, 0f, 0.35f), 80f, 1.76f, 0.46f, false,
-                "Let them promise milk and honey someplace else. My people were carried here, and carrying is the only way anybody gets me out of this kitchen. Now. Mine goes in last, fire off: [[filé]], ground leaves, fine as dust.",
-                "<b>Filé.</b> Off the fire, then in. And I am still not going anywhere.",
-                "Goes in last. Something goes in last. Lord, what was it."));
+                "Let them promise milk and honey someplace else. My people were carried here, and carrying is the only way anybody gets me out of this kitchen."));
             // Junie: the bargain in "Bludgeon" (pp. 43-50). Earth is played for at baseball and kept by a single run,
             // and games become what humanity trades on. Her own rule about the bay leaf is the cue.
             list.Add(Person(group, level, 4, "Junie", "junie", "bay", "FFE672", new Vector3(-0.15f, 0.4f, -0.95f), 250f, 0.98f, 0.32f, false,
-                "If aliens ever land, I'm gonna make them play us for the whole planet. Baseball! We win by one. And just one [[bay leaf]] goes in. Whoever finds it in their bowl does the dishes. That's the rule!",
-                "<b>Bay leaf!</b> I hope YOU get it. Rules are rules.",
-                "I forgot the rule. I made it up myself and I forgot it."));
+                "If aliens ever land, I'm gonna make them play us for the whole planet. Baseball! We win by one."));
             level.relatives = list.ToArray();
         }
 
@@ -475,7 +466,7 @@ namespace CleanInstall.Build
         /// a flat cap, two puffs.
         /// </summary>
         static Relative Person(Transform parent, HomeLevel level, int style, string name, string speaker, string ingredient, string hex, Vector3 pos, float yaw,
-            float headHeight, float width, bool seated, string clue, string thanks, string lostWord)
+            float headHeight, float width, bool seated, string clue)
         {
             var root = B.Group(parent, name, pos);
             root.localRotation = Quaternion.Euler(0f, yaw, 0f);
@@ -573,8 +564,6 @@ namespace CleanInstall.Build
             r2.ingredientId = ingredient;
             r2.color = B.Hex(hex);
             r2.clue = clue;
-            r2.thanks = thanks;
-            r2.lostWord = lostWord;
             r2.body = parts.ToArray();
             r2.range = 2.6f;
             r2.level = level;

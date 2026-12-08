@@ -130,7 +130,7 @@ namespace CleanInstall
                 r.Satisfy();
                 Audio.Sfx("match_correct", 0.9f);
                 G.Narrator.Clear();
-                G.Narrator.Queue(r.Speaker, r.thanks);
+                G.Narrator.Queue(r.Speaker, r.Thanks);
                 Stir(matched);
             }
             else
@@ -151,7 +151,7 @@ namespace CleanInstall
                     if (owner == r || owner.ingredientId != item.itemId || owner.State != RelativeState.Waiting) continue;
                     owner.MarkHeard();
                     owner.Fade();
-                    G.Narrator.Queue(owner.Speaker, owner.lostWord);
+                    G.Narrator.Queue(owner.Speaker, owner.LostWord);
                 }
                 // And the corrected relative's own ingredient no longer refers to anyone.
                 foreach (var orphan in ingredients)
@@ -218,7 +218,7 @@ namespace CleanInstall
                 // Her book, made again (Reed's PaPa LaBas, in Nelson, pp. 7-8). The food is warm, which is what the girl
                 // above the floor was given in Us and her shadow was not (Musser, p. 22).
                 if (caller.speakerId == "grandma") yield return Say(caller.Speaker, "Mm. That's it. Now it is written.");
-                yield return Say(caller.Speaker, "Come taste this, " + Story.Name + ".");
+                yield return Say(caller.Speaker, ClarityScript.Line("home.family.come-taste", ("name", Story.Name)));
             }
             // Someone has said her name. The facility has no field for it.
             State.nameKnown = true;
@@ -242,7 +242,7 @@ namespace CleanInstall
             {
                 if (r.State == RelativeState.Satisfied)
                 {
-                    G.Narrator.Queue(r.Speaker, "Come taste th—", 0.5f);
+                    G.Narrator.Queue(r.Speaker, ClarityScript.Line("home.family.come-taste-cut"), 0.5f);
                     break;
                 }
             }

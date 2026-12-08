@@ -97,6 +97,14 @@ asked for, so a line rewritten while the game is running is what she says the ne
 reads the copy it was built with. Keep the ids. An empty `text` makes her skip that line, `{count}` and
 `{name}` are filled in by the game, and `[[word]]` draws a redaction bar over the word.
 
+The same file holds the other voices' lines that are not retold from a reading, each with a `speaker` field
+(an entry without one is Clarity's): the family's cooking cues, thanks and lost words (`home.family.*`), the
+water's replies when a line is held (`shore.water.held.*`), the flat denials on the Mirror pads
+(`mirror.deny.*`) and Zora's first words (`mirror.zora.*`). The lines that retell a passage stay in the code
+and the scenes, with their source beside them; a relative's speech is the passage part from the scene followed
+by the cue from this file. `ClarityScript.LineOr(id, fallback)` is for a line that must never be blank, such
+as the text on a pad.
+
 `Tools/ClarityEditor/index.html` is the page for rewriting her lines. Published as a claude.ai artifact and
 installed as an app from the Claude desktop app, it saves each change straight into that file; opened any
 other way it is a copy to read. The page carries the script inside it: the `script-snapshot` tag holds the file

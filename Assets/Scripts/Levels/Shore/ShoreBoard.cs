@@ -20,7 +20,6 @@ namespace CleanInstall
             public string[] keys;        // the words the tide takes, in order of appearance
             public string[] substitutes; // what the facility writes instead, same order
             public string[] decoys;      // extra words left on the sand
-            public string whisper;       // what the water says when the line is held
             public float seconds;        // time before the tide returns
         }
 
@@ -34,28 +33,28 @@ namespace CleanInstall
             {
                 text = "Our mothers were thrown from the slave ships.",
                 keys = new[] { "thrown", "slave" }, substitutes = new[] { "lost", "trade" }, decoys = new[] { "saved" },
-                whisper = "Yes. Say it the way it happened.", seconds = 30f,
+                seconds = 30f,
             },
             // Their unborn children had learned to breathe underwater in the womb (p. 69). "Water is life" (p. 73).
             new LineData
             {
                 text = "In the womb we learned to breathe the water.",
                 keys = new[] { "womb", "breathe" }, substitutes = new[] { "dark", "fear" }, decoys = new[] { "sleep", "cross" },
-                whisper = "Water is life. It was ours first.", seconds = 27f,
+                seconds = 27f,
             },
             // An underwater country. Atlantis ends by going under; Drexciya begins there, and was never lost (p. 69).
             new LineData
             {
                 text = "We built a country on the ocean floor. It was never lost.",
                 keys = new[] { "country", "lost" }, substitutes = new[] { "story", "real" }, decoys = new[] { "grave", "found" },
-                whisper = "We built it for you, too.", seconds = 25f,
+                seconds = 25f,
             },
             // The map in the notes to The Quest: four stages, the last of them the journey home, dated "Future" (pp. 70-71).
             new LineData
             {
                 text = "Our map ends with a journey home. Its date is the future.",
                 keys = new[] { "home", "future" }, substitutes = new[] { "nowhere", "past" }, decoys = new[] { "back", "unknown", "soon" },
-                whisper = "You are already on the way.", seconds = 23f,
+                seconds = 23f,
             },
         };
 
@@ -252,7 +251,8 @@ namespace CleanInstall
                 foreach (var w in tiles)
                     if (w.inGap == null) StartCoroutine(Tween.Fade(w.group, 0f, 0.6f, false));
                 yield return Tween.Wait(1.0f);
-                G.Narrator.Queue(Speakers.Water, line.whisper);
+                // What the water says to a line that held is in the script file (shore.water.held.1 to .4).
+                G.Narrator.Queue(Speakers.Water, ClarityScript.Line("shore.water.held." + (index + 1)));
                 onLineResolved?.Invoke(index, true);
                 yield return Tween.Wait(1.6f);
             }

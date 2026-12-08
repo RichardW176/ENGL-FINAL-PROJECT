@@ -10489,10 +10489,7 @@ MonoBehaviour:
   ingredientId: bay
   color: {r: 1, g: 0.9019608, b: 0.44705883, a: 1}
   clue: If aliens ever land, I'm gonna make them play us for the whole planet. Baseball!
-    We win by one. And just one [[bay leaf]] goes in. Whoever finds it in their bowl
-    does the dishes. That's the rule!
-  thanks: <b>Bay leaf!</b> I hope YOU get it. Rules are rules.
-  lostWord: I forgot the rule. I made it up myself and I forgot it.
+    We win by one.
   body:
   - {fileID: 684445415}
   - {fileID: 735751535}
@@ -14316,11 +14313,7 @@ MonoBehaviour:
   ingredientId: trinity
   color: {r: 1, g: 0.49803922, b: 0.43137255, a: 1}
   clue: 'In this kitchen nobody is watching my hands. And my mama always said: do
-    it first, say sorry after if you must. So. Three, always, chopped on one board:
-    [[onion, celery, bell pepper]]. I never asked.'
-  thanks: <b>Onion, celery, bell pepper.</b> All three. And you didn't ask anybody
-    either.
-  lostWord: "Three of them. There were three, and I can't\u2014"
+    it first, say sorry after if you must.'
   body:
   - {fileID: 783105671}
   - {fileID: 80299933}
@@ -19682,11 +19675,8 @@ MonoBehaviour:
   speakerId: grandma
   ingredientId: flour
   color: {r: 1, g: 0.6901961, b: 0.2901961, a: 1}
-  clue: 'The one book this was ever written in is gone, baby. So we make our own,
-    and you young ones finish it. Start with my [[flour]]: stir it in the oil till
-    white turns the colour of an old penny.'
-  thanks: <b>Flour.</b> There it is. That's page one of ours.
-  lostWord: "\u2026It was written down somewhere once. I had the word right here."
+  clue: The one book this was ever written in is gone, baby. So we make our own,
+    and you young ones finish it.
   body:
   - {fileID: 468709851}
   - {fileID: 1474008982}
@@ -26230,11 +26220,8 @@ MonoBehaviour:
   speakerId: ray
   ingredientId: file
   color: {r: 0.62352943, g: 0.8784314, b: 0.5411765, a: 1}
-  clue: "Let them promise milk and honey someplace else. My people were carried here,
-    and carrying is the only way anybody gets me out of this kitchen. Now. Mine goes
-    in last, fire off: [[fil\xE9]], ground leaves, fine as dust."
-  thanks: "<b>Fil\xE9.</b> Off the fire, then in. And I am still not going anywhere."
-  lostWord: Goes in last. Something goes in last. Lord, what was it.
+  clue: Let them promise milk and honey someplace else. My people were carried here,
+    and carrying is the only way anybody gets me out of this kitchen.
   body:
   - {fileID: 1516936103}
   - {fileID: 200717472}
@@ -39925,10 +39912,7 @@ MonoBehaviour:
   ingredientId: okra
   color: {r: 0.9490196, g: 0.6039216, b: 0.84705883, a: 1}
   clue: 'Nobody handed this down on paper. It jes grew: hand to hand, mouth to mouth,
-    over the water and down to me. Same as my [[okra]]. Little green pods, and a
-    name they never managed to lock up.'
-  thanks: <b>Okra.</b> Say it with me. Now you're a carrier too.
-  lostWord: It had a name. It came all that way with a name.
+    over the water and down to me.'
   body:
   - {fileID: 1826261051}
   - {fileID: 1143543061}
