@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Clean Install</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #10181c; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #10181c; outline: none; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+                 font: 300 15px/1.4 system-ui, "Segoe UI", sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: #dfe9ea; }
+      #loading small { font-size: 11px; letter-spacing: 0.22em; color: #45dccb; }
+      #bar { width: min(320px, 60vw); height: 2px; background: rgba(223, 233, 234, 0.18); }
+      #fill { width: 0; height: 100%; background: #45dccb; transition: width 0.2s linear; }
+      #problem { max-width: 34em; padding: 0 24px; text-align: center; letter-spacing: 0.02em; text-transform: none; color: #f0b9a8; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <small>Clarity Setup</small>
+      <div>Clean Install</div>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="problem" hidden></div>
+    </div>
+    <script src="Build/Web.loader.js"></script>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.querySelector("#loading");
+      const problem = document.querySelector("#problem");
+      const say = (text) => { problem.hidden = false; problem.textContent = text; };
+
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Clean Install",
+        productVersion: "0.1.0",
+        // A very dense screen would have the game draw four times the pixels for little gain.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+        showBanner: (message, type) => { if (type === "error") say(message.replace(/<[^>]*>/g, " ")); },
+        // A page that may not capture the mouse (some embeds) says so as an error. The game plays on without it.
+        errorHandler: (error) => /pointer ?lock|exited the lock|WrongDocumentError/i.test(String(error)),
+      }, (progress) => {
+        document.querySelector("#fill").style.width = Math.round(progress * 100) + "%";
+      }).then(() => {
+        loading.remove();
+        canvas.focus();
+      }).catch((message) => {
+        say(String(message));
+      });
+    </script>
+  </body>
+</html>
